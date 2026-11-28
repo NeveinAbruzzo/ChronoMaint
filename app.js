@@ -156,82 +156,56 @@ document.addEventListener('DOMContentLoaded', () => {
         updateChart(currentData);
         return currentData;
     }
+
+
     function updateChart(currentData) {
-        const ctx = document.getElementById('kpiChart').getContext('2d');
+        const wrapper = document.querySelector('.chart-wrapper');
+        if (!wrapper) return;
 
         const savedReversed = [...history].reverse();
-        const labels = savedReversed.map(item => item.periodo);
-        const dispValues = savedReversed.map(item => parseFloat(item.disponibilita));
-        const oeeValues = savedReversed.map(item => parseFloat(item.oee));
+        const items = [
+            ...savedReversed,
+            { ...currentData, periodo: currentData.periodo + ' (Attuale)' }
+        ];
 
-        labels.push(`${currentData.periodo} (Attuale)`);
-        dispValues.push(parseFloat(currentData.disponibilita));
-        oeeValues.push(parseFloat(currentData.oee));
+        let html = '<div style="display:flex; align-items:flex-end; gap:16px; height:100%; padding:24px 10px 6px 10px; overflow-x:auto; border-bottom:1px solid #334155;">';
 
-        if (kpiChart) {
-            kpiChart.data.labels = labels;
-            kpiChart.data.datasets[0].data = dispValues;
-            kpiChart.data.datasets[1].data = oeeValues;
-            kpiChart.update();
-            return;
-        }
+        items.forEach(item => {
+            const disp = Math.min(100, Math.max(0, parseFloat(item.disponibilita) || 0));
+            const oee = Math.min(100, Math.max(0, parseFloat(item.oee) || 0));
 
-        kpiChart = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: labels,
-                datasets: [
-                    {
-                        label: 'Disponibilità (%)',
-                        data: dispValues,
-                        backgroundColor: 'rgba(16, 185, 129, 0.75)',
-                        borderColor: '#10b981',
-                        borderWidth: 1,
-                        borderRadius: 6
-                    },
-                    {
-                        label: 'OEE / EOO (%)',
-                        data: oeeValues,
-                        backgroundColor: 'rgba(56, 189, 248, 0.75)',
-                        borderColor: '#38bdf8',
-                        borderWidth: 1,
-                        borderRadius: 6
-                    }
-                ]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        max: 100,
-                        ticks: {
-                            color: '#94a3b8',
-                            callback: value => value + '%'
-                        },
-                        grid: { color: 'rgba(51, 65, 85, 0.5)' }
-                    },
-                    x: {
-                        ticks: { color: '#cbd5e1', font: { size: 11 } },
-                        grid: { display: false }
-                    }
-                },
-                plugins: {
-                    legend: {
-                        labels: { color: '#f8fafc', boxWidth: 12, font: { size: 12 } }
-                    },
-                    tooltip: {
-                        callbacks: {
-                            label: ctx => `${ctx.dataset.label}: ${ctx.raw}%`
-                        }
-                    }
-                }
-            }
+            html += `
+                <div style="flex:1; min-width:95px; display:flex; flex-direction:column; align-items:center; height:100%;">
+                    <div style="flex:1; width:100%; display:flex; align-items:flex-end; justify-content:center; gap:8px;">
+                        <div style="width:24px; height:${disp}%; background:linear-gradient(180deg, #10b981, #059669); border-radius:6px 6px 0 0; position:relative; transition:height 0.3s;">
+                            <span style="position:absolute; top:-20px; left:50%; transform:translateX(-50%); font-size:11px; color:#34d399; font-weight:700;">${disp}%</span>
+                        </div>
+                        <div style="width:24px; height:${oee}%; background:linear-gradient(180deg, #38bdf8, #0284c7); border-radius:6px 6px 0 0; position:relative; transition:height 0.3s;">
+                            <span style="position:absolute; top:-20px; left:50%; transform:translateX(-50%); font-size:11px; color:#38bdf8; font-weight:700;">${oee}%</span>
+                        </div>
+                    </div>
+                    <div style="font-size:11px; color:#cbd5e1; margin-top:8px; text-align:center; white-space:nowrap;">${item.periodo}</div>
+                </div>
+            `;
         });
+
+        html += '</div>';
+        html += '<div style="display:flex; justify-content:center; gap:20px; margin-top:10px; font-size:12px; color:#cbd5e1;">';
+        html += '<span><strong style="color:#10b981;">■</strong> Disponibilità (%)</span>';
+        html += '<span><strong style="color:#38bdf8;">■</strong> OEE / EOO (%)</span>';
+        html += '</div>';
+
+        wrapper.style.height = '235px';
+        wrapper.innerHTML = html;
     }
 
-    function renderHistory() {
+
+
+
+
+
+
+    
         const tbody = document.getElementById('historyTableBody');
         tbody.innerHTML = '';
 
