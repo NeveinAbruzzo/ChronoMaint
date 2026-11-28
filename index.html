@@ -6,6 +6,8 @@
     <title>ChronoMaint — Calcolo KPI Manutenzione & OEE</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://googleapis.com" rel="stylesheet">
+    <!-- Libreria Grafici Chart.js -->
+    <script src="https://jsdelivr.net"></script>
 </head>
 <body>
     <div class="app-container">
@@ -15,31 +17,65 @@
                 <span class="logo-icon">⚡</span>
                 <h1>Chrono<span>Maint</span></h1>
             </div>
-            <div class="period-badge" id="periodBadge">Analisi Periodo Corrente</div>
+            <div class="period-badge" id="periodBadge">Novembre 2026</div>
         </header>
+
+        <!-- NUOVA FINESTRA IN ALTO: Selezione Periodo (Mese e Giorni) -->
+        <section class="card period-window">
+            <div class="period-window-header">
+                <div>
+                    <h2>📅 Finestra Periodo di Analisi</h2>
+                    <p class="subtitle">Seleziona un mese intero oppure intervallo specifico Dal / Al giorno.</p>
+                </div>
+                <div class="days-pill" id="daysCountBadge">30 giorni selezionati</div>
+            </div>
+
+            <div class="period-controls">
+                <div class="form-group">
+                    <label for="selectMese">Selezione Rapida Mese</label>
+                    <input type="month" id="selectMese" value="2026-11">
+                </div>
+                <div class="form-group">
+                    <label for="dataInizio">Dal Giorno</label>
+                    <input type="date" id="dataInizio" value="2026-11-01">
+                </div>
+                <div class="form-group">
+                    <label for="dataFine">Al Giorno</label>
+                    <input type="date" id="dataFine" value="2026-11-30">
+                </div>
+                <div class="form-group">
+                    <label for="oreTurno">Ore Lavorative / Giorno</label>
+                    <select id="oreTurno">
+                        <option value="24" selected>24 ore (Ciclo continuo)</option>
+                        <option value="16">16 ore (2 Turni)</option>
+                        <option value="8">8 ore (1 Turno)</option>
+                    </select>
+                </div>
+            </div>
+        </section>
 
         <main class="dashboard-grid">
             <!-- Colonna Sinistra: Inserimento Dati -->
             <section class="card input-section">
-                <h2>Parametri del Periodo</h2>
-                <p class="subtitle">Inserisci i dati operativi per calcolare i KPI e l'OEE/EOO in automatico.</p>
+                <h2>Parametri Operativi</h2>
+                <p class="subtitle">I KPI si aggiornano in tempo reale mentre modifichi i valori.</p>
 
                 <form id="kpiForm">
                     <div class="form-group">
-                        <label for="periodo">Nome / Riferimento Periodo</label>
-                        <input type="text" id="periodo" placeholder="Es. Q4 2026 - Linea Imballaggio" value="Periodo Corrente">
+                        <label for="periodo">Etichetta / Linea Impianto</label>
+                        <input type="text" id="periodo" placeholder="Es. Linea 1 - Novembre 2026" value="Novembre 2026">
                     </div>
 
                     <div class="input-row">
                         <div class="form-group">
                             <label for="tempoTotale">Ore Totali Pianificate (h)</label>
                             <input type="number" id="tempoTotale" min="1" step="0.5" value="720" required>
-                            <small>Tempo totale di turno/calendario</small>
+                            <small>Calcolato in automatico dal periodo</small>
                         </div>
                         <div class="form-group">
-                            <label for="numGuasti">N° Guasti (Interventi a guasto)</label>
+                            <label for="numGuasti">N° Guasti (A rottura)</label>
                             <input type="number" id="numGuasti" min="0" step="1" value="4" required>
-                            <small>Eventi di rottura improvvisa</small>
+                            <small>Eventi di guasto improvviso</small>
                         </div>
                     </div>
 
@@ -47,10 +83,10 @@
                         <div class="form-group">
                             <label for="oreRiparazione">Ore Effettive Riparazione (h)</label>
                             <input type="number" id="oreRiparazione" min="0" step="0.1" value="12" required>
-                            <small>Solo tempo tecnico attivo (per MTTR)</small>
+                            <small>Tempo tecnico attivo (per MTTR)</small>
                         </div>
                         <div class="form-group">
-                            <label for="oreFermoGuasto">Ore Fermo Totale per Guasti (h)</label>
+                            <label for="oreFermoGuasto">Ore Fermo Totale Guasti (h)</label>
                             <input type="number" id="oreFermoGuasto" min="0" step="0.1" value="18" required>
                             <small>Include attese ricambi e diagnostica</small>
                         </div>
@@ -67,7 +103,7 @@
                         <div class="form-group">
                             <label for="orePreventiva">Ore Fermo Preventiva (h)</label>
                             <input type="number" id="orePreventiva" min="0" step="0.1" value="10" required>
-                            <small>Tempo totale fermo programmato</small>
+                            <small>Tempo fermo programmato</small>
                         </div>
                     </div>
 
@@ -87,13 +123,13 @@
                     </div>
 
                     <div class="actions">
-                        <button type="submit" class="btn-primary">Aggiorna e Salva nel Registro</button>
+                        <button type="submit" class="btn-primary">Salva Periodo nel Grafico e Storico</button>
                         <button type="button" id="btnReset" class="btn-secondary">Reset</button>
                     </div>
                 </form>
             </section>
 
-            <!-- Colonna Destra: Risultati KPI -->
+            <!-- Colonna Destra: Risultati KPI & Grafico -->
             <section class="results-section">
                 <!-- Banner Disponibilità & OEE/EOO -->
                 <div class="top-metrics-grid">
@@ -115,6 +151,17 @@
                         <div class="progress-bar-bg">
                             <div class="progress-bar-fill oee-bar-fill" id="oeeBar" style="width: 90.4%;"></div>
                         </div>
+                    </div>
+                </div>
+
+                <!-- NUOVO GRAFICO PERCENTUALI & TEMPI -->
+                <div class="card chart-card">
+                    <div class="chart-header">
+                        <h3>Andamento Percentuali (Disponibilità & OEE/EOO)</h3>
+                        <span class="chart-sub">Confronto periodi salvati + periodo attuale</span>
+                    </div>
+                    <div class="chart-wrapper">
+                        <canvas id="kpiChart"></canvas>
                     </div>
                 </div>
 
@@ -143,51 +190,3 @@
                             <span class="kpi-tag tag-green">MTTF</span>
                             <span class="kpi-info" title="Mean Time To Failure: Tempo medio operativo prima che si verifichi un guasto">ⓘ</span>
                         </div>
-                        <div class="kpi-value" id="valMTTF">172.5 <span>ore</span></div>
-                        <div class="kpi-desc">Tempo medio al guasto (Uptime)</div>
-                    </div>
-
-                    <div class="card kpi-card">
-                        <div class="kpi-header">
-                            <span class="kpi-tag tag-purple">MDT</span>
-                            <span class="kpi-info" title="Mean Down Time: Tempo medio complessivo di fermo macchina (guasti + attese + preventiva)">ⓘ</span>
-                        </div>
-                        <div class="kpi-value" id="valMDT">2.8 <span>ore</span></div>
-                        <div class="kpi-desc">Tempo medio di fermo totale</div>
-                    </div>
-                </div>
-
-                <!-- Riepilogo Interventi -->
-                <div class="card summary-card">
-                    <h3>Riepilogo Tempi del Periodo</h3>
-                    <div class="summary-stats">
-                        <div class="stat-item">
-                            <span>Interventi Totali</span>
-                            <strong id="totInterventi">10</strong>
-                        </div>
-                        <div class="stat-item">
-                            <span>Ore Uptime Effettivo</span>
-                            <strong id="oreUptime">692.0 h</strong>
-                        </div>
-                        <div class="stat-item">
-                            <span>Incidenza Preventiva</span>
-                            <strong id="incidenzaPrev">35.7%</strong>
-                        </div>
-                    </div>
-                </div>
-            </section>
-        </main>
-
-        <!-- Tabella Storico Periodi Salvati -->
-        <section class="card history-section">
-            <div class="history-header">
-                <h3>Storico Calcoli Periodici</h3>
-                <button type="button" id="btnClearHistory" class="btn-text">Svuota Storico</button>
-            </div>
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Periodo</th>
-                            <th>Interventi (Guasti/Prev.)</th>
-                            <th>MTBF</th>
