@@ -151,78 +151,133 @@ document.addEventListener('DOMContentLoaded', () => {
         updateChart(res);
         return res;
     }
+
+
     function updateChart(currentData) {
         const wrapper = document.querySelector('.chart-wrapper');
         if (!wrapper) return;
 
         const items = history.slice().reverse();
         items.push({
-            periodo: currentData.periodo + ' (Attuale)',
+            periodo: currentData.periodo,
             disponibilita: currentData.disponibilita,
-            oee: currentData.oee
+            oee: currentData.oee,
+            mtbf: currentData.mtbf,
+            mttf: currentData.mttf,
+            mttr: currentData.mttr,
+            mdt: currentData.mdt
         });
 
-        const rowH = 54;
-        const topPad = 26;
-        const botPad = 24;
-        const leftPad = 140;
-        const rightPad = 45;
-        const plotW = 470;
-        const svgW = leftPad + plotW + rightPad;
-        const svgH = topPad + items.length * rowH + botPad;
+        const W = 660;
+        const H = 310;
+        const padL = 46;
+        const padR = 52;
+        const padT = 22;
+        const padB = 64;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+        const targetVal = 85;
 
-        let svg = '<svg viewBox="0 0 ' + svgW + ' ' + svgH + '" style="width:100%;height:auto;display:block;overflow:visible;">';
+        // Calcola il massimo delle ore per l'asse destro
+        let maxHours = 10;
+        items.forEach(item => {
+            const vals = [parseFloat(item.mtbf) || 0, parseFloat(item.mttf) || 0, parseFloat(item.mttr) || 0, parseFloat(item.mdt) || 0];
+            vals.forEach(v => { if (v > maxHours) maxHours = v; });
+        });
+        maxHours = Math.ceil(maxHours / 10) * 10;
 
-        for (let val = 0; val <= 100; val += 25) {
-            const x = leftPad + (val / 100) * plotW;
-            svg += '<line x1="' + x + '" y1="' + (topPad - 8) + '" x2="' + x + '" y2="' + (svgH - botPad) + '" stroke="#334155" stroke-dasharray="' + (val === 0 || val === 100 ? '0' : '3,3') + '" stroke-width="1"/>';
-            svg += '<text x="' + x + '" y="' + (topPad - 13) + '" fill="#94a3b8" font-size="11" text-anchor="middle">' + val + '%</text>';
-            svg += '<text x="' + x + '" y="' + (svgH - 6) + '" fill="#94a3b8" font-size="11" text-anchor="middle">' + val + '%</text>';
+        const seriesList = [
+            { key: 'disponibilita', label: 'Disp. (%)', color: '#10b981', axis: 'pct', unit: '%' },
+            { key: 'oee', label: 'OEE/EOO (%)', color: '#38bdf8', axis: 'pct', unit: '%' },
+            { key: 'mtbf', label: 'MTBF (h)', color: '#818cf8', axis: 'hrs', unit: 'h' },
+            { key: 'mttf', label: 'MTTF (h)', color: '#a3e635', axis: 'hrs', unit: 'h' },
+            { key: 'mttr', label: 'MTTR (h)', color: '#fb923c', axis: 'hrs', unit: 'h' },
+            { key: 'mdt', label: 'MDT (h)', color: '#e879f9', axis: 'hrs', unit: 'h' }
+        ];
+
+        let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;overflow:visible;">';
+
+        // Griglia orizzontale, scala sinistra (%) e scala destra (Ore)
+        for (let step = 0; step <= 4; step++) {
+            const pct = step * 25;
+            const hrs = Math.round((step / 4) * maxHours);
+            const y = padT + plotH - (pct / 100) * plotH;
+            svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="#334155" stroke-width="1"/>';
+            svg += '<text x="' + (padL - 8) + '" y="' + (y + 4) + '" fill="#94a3b8" font-size="10.5" text-anchor="end">' + pct + '%</text>';
+            svg += '<text x="' + (W - padR + 8) + '" y="' + (y + 4) + '" fill="#94a3b8" font-size="10.5" text-anchor="start">' + hrs + 'h</text>';
         }
 
-        let ptsDisp = '';
-        let ptsOee = '';
+        // Assi principali (sinistro, inferiore, destro)
+        svg += '<line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (padT + plotH) + '" stroke="#64748b" stroke-width="1.5"/>';
+        svg += '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="#64748b" stroke-width="1.5"/>';
+        svg += '<line x1="' + (W - padR) + '" y1="' + padT + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="#64748b" stroke-width="1.5"/>';
 
+        // Linea tratteggiata Target 85%
+        const yTarget = padT + plotH - (targetVal / 100) * plotH;
+        svg += '<line x1="' + padL + '" y1="' + yTarget + '" x2="' + (W - padR) + '" y2="' + yTarget + '" stroke="#f8fafc" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.75"/>';
+        svg += '<text x="' + (padL + 6) + '" y="' + (yTarget - 5) + '" fill="#cbd5e1" font-size="10" font-weight="600">Target ' + targetVal + '%</text>';
+
+        const count = items.length;
+
+        // Griglia verticale ed etichette periodi in basso
         items.forEach((item, idx) => {
-            const y = topPad + idx * rowH + rowH / 2;
-            const d = Math.min(100, Math.max(0, parseFloat(item.disponibilita) || 0));
-            const o = Math.min(100, Math.max(0, parseFloat(item.oee) || 0));
-            const xd = leftPad + (d / 100) * plotW;
-            const xo = leftPad + (o / 100) * plotW;
-
-            ptsDisp += (idx > 0 ? ' ' : '') + xd.toFixed(1) + ',' + y.toFixed(1);
-            ptsOee += (idx > 0 ? ' ' : '') + xo.toFixed(1) + ',' + y.toFixed(1);
-
-            svg += '<line x1="' + leftPad + '" y1="' + y + '" x2="' + (leftPad + plotW) + '" y2="' + y + '" stroke="rgba(51,65,85,0.4)" stroke-width="1"/>';
-            const label = item.periodo.length > 20 ? item.periodo.slice(0, 19) + '…' : item.periodo;
-            svg += '<text x="' + (leftPad - 10) + '" y="' + (y + 4) + '" fill="#e2e8f0" font-size="11.5" font-weight="500" text-anchor="end">' + label + '</text>';
+            const x = count === 1 ? padL + plotW / 2 : padL + (idx / (count - 1)) * plotW;
+            svg += '<line x1="' + x + '" y1="' + padT + '" x2="' + x + '" y2="' + (padT + plotH) + '" stroke="rgba(51,65,85,0.45)" stroke-width="1"/>';
+            const lbl = item.periodo.length > 15 ? item.periodo.slice(0, 14) + '…' : item.periodo;
+            svg += '<text x="' + x + '" y="' + (padT + plotH + 14) + '" fill="#cbd5e1" font-size="10.5" text-anchor="end" transform="rotate(-25 ' + x + ' ' + (padT + plotH + 14) + ')">' + lbl + '</text>';
         });
 
-        if (items.length > 1) {
-            svg += '<polyline fill="none" stroke="#10b981" stroke-width="2.5" points="' + ptsDisp + '"/>';
-            svg += '<polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="' + ptsOee + '"/>';
-        }
+        // Disegna le 6 linee e i rispettivi punti
+        seriesList.forEach(s => {
+            let pts = '';
+            let dots = '';
 
-        items.forEach((item, idx) => {
-            const y = topPad + idx * rowH + rowH / 2;
-            const d = Math.min(100, Math.max(0, parseFloat(item.disponibilita) || 0));
-            const o = Math.min(100, Math.max(0, parseFloat(item.oee) || 0));
-            const xd = leftPad + (d / 100) * plotW;
-            const xo = leftPad + (o / 100) * plotW;
+            items.forEach((item, idx) => {
+                const x = count === 1 ? padL + plotW / 2 : padL + (idx / (count - 1)) * plotW;
+                const raw = parseFloat(item[s.key]) || 0;
+                const ratio = s.axis === 'pct' ? Math.min(100, Math.max(0, raw)) / 100 : Math.min(maxHours, Math.max(0, raw)) / maxHours;
+                const y = padT + plotH - ratio * plotH;
 
-            svg += '<circle cx="' + xd + '" cy="' + y + '" r="5" fill="#10b981" stroke="#0f172a" stroke-width="1.5"/>';
-            svg += '<text x="' + (xd + 8) + '" y="' + (y - 6) + '" fill="#34d399" font-size="11" font-weight="700">' + d + '%</text>';
+                pts += (idx > 0 ? ' ' : '') + x.toFixed(1) + ',' + y.toFixed(1);
+                dots += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4" fill="' + s.color + '" stroke="#0f172a" stroke-width="1.2"><title>' + item.periodo + ' - ' + s.label + ': ' + raw + s.unit + '</title></circle>';
+                dots += '<text x="' + x.toFixed(1) + '" y="' + (y - 7).toFixed(1) + '" fill="' + s.color + '" font-size="9.5" font-weight="700" text-anchor="middle">' + raw + s.unit + '</text>';
+            });
 
-            svg += '<circle cx="' + xo + '" cy="' + y + '" r="5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/>';
-            svg += '<text x="' + (xo + 8) + '" y="' + (y + 14) + '" fill="#38bdf8" font-size="11" font-weight="700">' + o + '%</text>';
+            svg += '<g class="chart-series-' + s.key + '">';
+            if (count > 1) {
+                svg += '<polyline fill="none" stroke="' + s.color + '" stroke-width="2.2" points="' + pts + '"/>';
+            }
+            svg += dots + '</g>';
         });
 
         svg += '</svg>';
-        svg += '<div style="display:flex;justify-content:center;gap:20px;margin-top:10px;font-size:12px;color:#cbd5e1;"><span><b style="color:#10b981;">●―</b> Disponibilità (%)</span><span><b style="color:#38bdf8;">●―</b> OEE / EOO (%)</span></div>';
+
+        // Legenda interattiva con checkbox per accendere/spegnere le linee
+        let legend = '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:8px;font-size:11.5px;color:#e2e8f0;">';
+        seriesList.forEach(s => {
+            legend += '<label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;margin:0;">' +
+                '<input type="checkbox" checked data-series="' + s.key + '" style="width:auto;accent-color:' + s.color + ';cursor:pointer;">' +
+                '<span style="color:' + s.color + ';font-weight:700;">●―</span> ' + s.label +
+                '</label>';
+        });
+        legend += '</div>';
 
         wrapper.style.height = 'auto';
-        wrapper.innerHTML = svg;
+        wrapper.innerHTML = svg + legend;
+
+        wrapper.querySelectorAll('input[data-series]').forEach(cb => {
+            cb.addEventListener('change', () => {
+                const grp = wrapper.querySelector('.chart-series-' + cb.dataset.series);
+                if (grp) grp.style.display = cb.checked ? 'inline' : 'none';
+            });
+        });
     }
+
+
+
+
+
+    
 
     function renderHistory() {
         const tbody = document.getElementById('historyTableBody');
