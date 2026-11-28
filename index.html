@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ChronoMaint — Calcolo KPI Manutenzione</title>
+    <title>ChronoMaint — Calcolo KPI Manutenzione & OEE</title>
     <link rel="stylesheet" href="style.css">
     <link href="https://googleapis.com" rel="stylesheet">
 </head>
@@ -22,7 +22,7 @@
             <!-- Colonna Sinistra: Inserimento Dati -->
             <section class="card input-section">
                 <h2>Parametri del Periodo</h2>
-                <p class="subtitle">Inserisci i dati operativi per calcolare i KPI in automatico.</p>
+                <p class="subtitle">Inserisci i dati operativi per calcolare i KPI e l'OEE/EOO in automatico.</p>
 
                 <form id="kpiForm">
                     <div class="form-group">
@@ -71,6 +71,21 @@
                         </div>
                     </div>
 
+                    <div class="divider"><span>Parametri Efficienza (per OEE / EOO)</span></div>
+
+                    <div class="input-row">
+                        <div class="form-group">
+                            <label for="prestazione">Efficienza Prestazione (%)</label>
+                            <input type="number" id="prestazione" min="0" max="100" step="0.1" value="95" required>
+                            <small>Velocità reale vs nominale</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="qualita">Tasso di Qualità (%)</label>
+                            <input type="number" id="qualita" min="0" max="100" step="0.1" value="99" required>
+                            <small>Produzione conforme senza scarti</small>
+                        </div>
+                    </div>
+
                     <div class="actions">
                         <button type="submit" class="btn-primary">Aggiorna e Salva nel Registro</button>
                         <button type="button" id="btnReset" class="btn-secondary">Reset</button>
@@ -80,14 +95,26 @@
 
             <!-- Colonna Destra: Risultati KPI -->
             <section class="results-section">
-                <!-- Banner Disponibilità -->
-                <div class="card availability-card">
-                    <div class="avail-info">
-                        <span class="label">Disponibilità Operativa Impianto</span>
-                        <h3 id="valDisponibilita">96.1%</h3>
+                <!-- Banner Disponibilità & OEE/EOO -->
+                <div class="top-metrics-grid">
+                    <div class="card availability-card">
+                        <div class="avail-info">
+                            <span class="label">Disponibilità Operativa</span>
+                            <h3 id="valDisponibilita">96.1%</h3>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill" id="availBar" style="width: 96.1%;"></div>
+                        </div>
                     </div>
-                    <div class="progress-bar-bg">
-                        <div class="progress-bar-fill" id="availBar" style="width: 96.1%;"></div>
+
+                    <div class="card availability-card oee-card">
+                        <div class="avail-info">
+                            <span class="label">OEE / EOO Globale</span>
+                            <h3 id="valOEE" class="oee-color">90.4%</h3>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill oee-bar-fill" id="oeeBar" style="width: 90.4%;"></div>
+                        </div>
                     </div>
                 </div>
 
@@ -164,21 +191,3 @@
                             <th>Periodo</th>
                             <th>Interventi (Guasti/Prev.)</th>
                             <th>MTBF</th>
-                            <th>MTTR</th>
-                            <th>MTTF</th>
-                            <th>MDT</th>
-                            <th>Disponibilità</th>
-                        </tr>
-                    </thead>
-                    <tbody id="historyTableBody">
-                        <!-- Popolato via JS -->
-                    </tbody>
-                </table>
-            </div>
-        </section>
-    </div>
-
-    <script src="app.js"></script>
-</body>
-</html>
-
