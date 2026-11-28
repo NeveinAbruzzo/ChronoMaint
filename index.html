@@ -5,13 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ChronoMaint — Calcolo KPI Manutenzione & OEE</title>
     <link rel="stylesheet" href="style.css">
-    
-    <!-- Libreria Grafici Chart.js -->
-   
 </head>
 <body>
     <div class="app-container">
-        <!-- Header -->
         <header class="topbar">
             <div class="logo">
                 <span class="logo-icon">⚡</span>
@@ -20,14 +16,13 @@
             <div class="period-badge" id="periodBadge">Novembre 2026</div>
         </header>
 
-        <!-- NUOVA FINESTRA IN ALTO: Selezione Periodo (Mese e Giorni) -->
         <section class="card period-window">
             <div class="period-window-header">
                 <div>
                     <h2>📅 Finestra Periodo di Analisi</h2>
                     <p class="subtitle">Seleziona un mese intero oppure intervallo specifico Dal / Al giorno.</p>
                 </div>
-                <div class="days-pill" id="daysCountBadge">30 giorni selezionati</div>
+                <div class="days-pill" id="daysCountBadge">30 giorni (720 h)</div>
             </div>
 
             <div class="period-controls">
@@ -128,25 +123,23 @@
                     </div>
                 </form>
             </section>
-
-                       <section class="results-section">
-                <!-- GRAFICO GRANDE CON 6 FILTRI TEMPORALI -->
+            <!-- Colonna Centrale: Grafico & KPI -->
+            <section class="results-section">
                 <div class="card chart-card">
                     <div class="chart-header">
                         <h3>Andamento KPI & Percentuali</h3>
-                        <div id="chartModeButtons" style="display:flex; flex-wrap:wrap; gap:6px;">
-                            <button type="button" data-mode="periodo" class="mode-btn active" style="padding:5px 10px; font-size:0.78rem; border-radius:6px; border:1px solid #3b82f6; background:#3b82f6; color:#fff;">Periodo</button>
-                            <button type="button" data-mode="settimana" class="mode-btn" style="padding:5px 10px; font-size:0.78rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Settimana</button>
-                            <button type="button" data-mode="mese" class="mode-btn" style="padding:5px 10px; font-size:0.78rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Mese</button>
-                            <button type="button" data-mode="trimestre" class="mode-btn" style="padding:5px 10px; font-size:0.78rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Trimestre</button>
-                            <button type="button" data-mode="semestre" class="mode-btn" style="padding:5px 10px; font-size:0.78rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Semestre</button>
-                            <button type="button" data-mode="anno" class="mode-btn" style="padding:5px 10px; font-size:0.78rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Anno</button>
+                        <div id="chartModeButtons" style="display:flex; flex-wrap:wrap; gap:5px;">
+                            <button type="button" data-mode="periodo" class="mode-btn active" style="padding:5px 9px; font-size:0.75rem; border-radius:6px; border:1px solid #3b82f6; background:#3b82f6; color:#fff;">Periodo</button>
+                            <button type="button" data-mode="settimana" class="mode-btn" style="padding:5px 9px; font-size:0.75rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Settimana</button>
+                            <button type="button" data-mode="mese" class="mode-btn" style="padding:5px 9px; font-size:0.75rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Mese</button>
+                            <button type="button" data-mode="trimestre" class="mode-btn" style="padding:5px 9px; font-size:0.75rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Trimestre</button>
+                            <button type="button" data-mode="semestre" class="mode-btn" style="padding:5px 9px; font-size:0.75rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Semestre</button>
+                            <button type="button" data-mode="anno" class="mode-btn" style="padding:5px 9px; font-size:0.75rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Anno</button>
                         </div>
                     </div>
                     <div class="chart-wrapper"></div>
                 </div>
 
-                <!-- Griglia 4 KPI Principali -->
                 <div class="kpi-grid">
                     <div class="card kpi-card">
                         <div class="kpi-header">
@@ -185,7 +178,6 @@
                     </div>
                 </div>
 
-                <!-- Riepilogo Interventi -->
                 <div class="card summary-card">
                     <h3>Riepilogo Tempi del Periodo</h3>
                     <div class="summary-stats">
@@ -205,108 +197,54 @@
                 </div>
             </section>
 
-                <!-- NUOVO GRAFICO PERCENTUALI & TEMPI -->
-                <div class="card chart-card">
-                                        <div class="chart-header">
-                        <h3>Andamento KPI & Percentuali</h3>
-                        <div id="chartModeButtons" style="display:flex; flex-wrap:wrap; gap:6px;">
-                            <button type="button" data-mode="periodo" class="mode-btn active" style="padding:5px 10px; font-size:0.78rem; border-radius:6px; border:1px solid #3b82f6; background:#3b82f6; color:#fff;">Periodo</button>
-                            <button type="button" data-mode="mese" class="mode-btn" style="padding:5px 10px; font-size:0.78rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Mese</button>
-                            <button type="button" data-mode="trimestre" class="mode-btn" style="padding:5px 10px; font-size:0.78rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Trimestre</button>
-                            <button type="button" data-mode="semestre" class="mode-btn" style="padding:5px 10px; font-size:0.78rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Semestre</button>
-                            <button type="button" data-mode="anno" class="mode-btn" style="padding:5px 10px; font-size:0.78rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Anno</button>
+            <!-- Colonna Destra: QR Code, Importa/Esporta Excel & Storico -->
+            <aside style="display:flex; flex-direction:column; gap:18px;">
+                <section class="card" style="padding:18px;">
+                    <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
+                        <div style="background:#ffffff; padding:6px; border-radius:8px; flex-shrink:0;">
+                            <img id="qrCodeImg" src="https://qrserver.com" alt="QR Code ChronoMaint" width="88" height="88" style="display:block;">
+                        </div>
+                        <div>
+                            <h3 style="font-size:0.95rem; margin-bottom:4px;">📱 Apri su Smartphone</h3>
+                            <p style="font-size:0.78rem; color:#94a3b8; line-height:1.35;">Inquadra il QR Code per aprire ChronoMaint direttamente da cellulare o tablet.</p>
                         </div>
                     </div>
 
-
-                <!-- Griglia 4 KPI Principali -->
-                <div class="kpi-grid">
-                    <div class="card kpi-card">
-                        <div class="kpi-header">
-                            <span class="kpi-tag tag-blue">MTBF</span>
-                            <span class="kpi-info" title="Mean Time Between Failures: Tempo medio tra un guasto e il successivo">ⓘ</span>
-                        </div>
-                        <div class="kpi-value" id="valMTBF">175.5 <span>ore</span></div>
-                        <div class="kpi-desc">Tempo medio tra i guasti</div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                        <button type="button" id="btnExportExcel" style="padding:9px 10px; font-size:0.8rem; background:#10b981; color:#fff; border:none; border-radius:8px; cursor:pointer;">📤 Esporta Excel</button>
+                        <button type="button" id="btnImportExcel" style="padding:9px 10px; font-size:0.8rem; background:#1e293b; color:#38bdf8; border:1px solid #38bdf8; border-radius:8px; cursor:pointer;">📥 Importa Excel</button>
+                        <input type="file" id="excelFileInput" accept=".csv,.txt" style="display:none;">
                     </div>
+                </section>
 
-                    <div class="card kpi-card">
-                        <div class="kpi-header">
-                            <span class="kpi-tag tag-orange">MTTR</span>
-                            <span class="kpi-info" title="Mean Time To Repair: Tempo medio necessario per la sola riparazione tecnica">ⓘ</span>
-                        </div>
-                        <div class="kpi-value" id="valMTTR">3.0 <span>ore</span></div>
-                        <div class="kpi-desc">Tempo medio di riparazione</div>
+                <section class="card history-section" style="padding:18px; max-height:620px; overflow-y:auto;">
+                    <div class="history-header" style="margin-bottom:12px;">
+                        <h3 style="font-size:0.95rem;">Storico Periodi</h3>
+                        <button type="button" id="btnClearHistory" class="btn-text" style="font-size:0.78rem;">Svuota</button>
                     </div>
-
-                    <div class="card kpi-card">
-                        <div class="kpi-header">
-                            <span class="kpi-tag tag-green">MTTF</span>
-                            <span class="kpi-info" title="Mean Time To Failure: Tempo medio operativo prima che si verifichi un guasto">ⓘ</span>
-                        </div>
-                        <div class="kpi-value" id="valMTTF">172.5 <span>ore</span></div>
-                        <div class="kpi-desc">Tempo medio al guasto (Uptime)</div>
+                    <div class="table-responsive">
+                        <table style="font-size:0.76rem;">
+                            <thead>
+                                <tr>
+                                    <th style="padding:7px 5px;">Periodo</th>
+                                    <th style="padding:7px 5px;">Int.</th>
+                                    <th style="padding:7px 5px;">MTBF</th>
+                                    <th style="padding:7px 5px;">MTTR</th>
+                                    <th style="padding:7px 5px;">MTTF</th>
+                                    <th style="padding:7px 5px;">MDT</th>
+                                    <th style="padding:7px 5px;">Disp.</th>
+                                    <th style="padding:7px 5px;">OEE</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody">
+                            </tbody>
+                        </table>
                     </div>
-
-                    <div class="card kpi-card">
-                        <div class="kpi-header">
-                            <span class="kpi-tag tag-purple">MDT</span>
-                            <span class="kpi-info" title="Mean Down Time: Tempo medio complessivo di fermo macchina (guasti + attese + preventiva)">ⓘ</span>
-                        </div>
-                        <div class="kpi-value" id="valMDT">2.8 <span>ore</span></div>
-                        <div class="kpi-desc">Tempo medio di fermo totale</div>
-                    </div>
-                </div>
-
-                <!-- Riepilogo Interventi -->
-                <div class="card summary-card">
-                    <h3>Riepilogo Tempi del Periodo</h3>
-                    <div class="summary-stats">
-                        <div class="stat-item">
-                            <span>Interventi Totali</span>
-                            <strong id="totInterventi">10</strong>
-                        </div>
-                        <div class="stat-item">
-                            <span>Ore Uptime Effettivo</span>
-                            <strong id="oreUptime">692.0 h</strong>
-                        </div>
-                        <div class="stat-item">
-                            <span>Incidenza Preventiva</span>
-                            <strong id="incidenzaPrev">35.7%</strong>
-                        </div>
-                    </div>
-                </div>
-            </section>
+                </section>
+            </aside>
         </main>
-
-        <!-- Tabella Storico Periodi Salvati -->
-        <section class="card history-section">
-            <div class="history-header">
-                <h3>Storico Calcoli Periodici</h3>
-                <button type="button" id="btnClearHistory" class="btn-text">Svuota Storico</button>
-            </div>
-            <div class="table-responsive">
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Periodo</th>
-                            <th>Intervallo</th>
-                            <th>Interventi (Guasti/Prev.)</th>
-                            <th>MTBF</th>
-                            <th>MTTR</th>
-                            <th>MTTF</th>
-                            <th>MDT</th>
-                            <th>Disponibilità</th>
-                            <th>OEE / EOO</th>
-                        </tr>
-                    </thead>
-                    <tbody id="historyTableBody">
-                    </tbody>
-                </table>
-            </div>
-        </section>
     </div>
 
-    <script src="app.js?v=6"></script>
+    <script src="app.js?v=19"></script>
 </body>
 </html>
