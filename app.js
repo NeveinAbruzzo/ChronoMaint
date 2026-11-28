@@ -153,22 +153,36 @@ document.addEventListener('DOMContentLoaded', () => {
         return res;
     }
 
-    function getGroupKeyAndLabel(item, mode) {
+       function getGroupKeyAndLabel(item, mode) {
         let y = new Date().getFullYear();
         let m = new Date().getMonth() + 1;
+        let d = new Date().getDate();
 
         if (item.isoDate && item.isoDate.includes('-')) {
             const p = item.isoDate.split('-');
             y = parseInt(p.shift(), 10);
             m = parseInt(p.shift(), 10);
+            d = parseInt(p.shift(), 10) || 1;
         } else if (item.intervallo && item.intervallo.includes('/')) {
             const firstPart = item.intervallo.split('→').shift().trim();
             const p = firstPart.split('/');
-            p.shift();
+            d = parseInt(p.shift(), 10) || d;
             m = parseInt(p.shift(), 10) || m;
             y = parseInt(p.shift(), 10) || y;
         }
 
+        if (mode === 'settimana') {
+            const dt = new Date(Date.UTC(y, m - 1, d));
+            const dayNum = dt.getUTCDay() || 7;
+            dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
+            const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+            const weekNo = Math.ceil((((dt - yearStart) / 86400000) + 1) / 7);
+            const weekYear = dt.getUTCFullYear();
+            return {
+                key: weekYear + '-W' + String(weekNo).padStart(2, '0'),
+                label: 'Sett. ' + weekNo + ' (' + weekYear + ')'
+            };
+        }
         if (mode === 'mese') {
             const nome = new Date(y, m - 1, 1).toLocaleDateString('it-IT', { month: 'short', year: 'numeric' });
             return { key: y + '-' + String(m).padStart(2, '0'), label: nome.charAt(0).toUpperCase() + nome.slice(1) };
