@@ -78,28 +78,6 @@ document.addEventListener('DOMContentLoaded', () => {
             calculateKPIs();
         });
     });
-
-
-
-    const chartDateFrom = document.getElementById('chartDateFrom');
-    const chartDateTo = document.getElementById('chartDateTo');
-    const btnResetChartDates = document.getElementById('btnResetChartDates');
-
-    if (chartDateFrom) chartDateFrom.addEventListener('change', () => calculateKPIs());
-    if (chartDateTo) chartDateTo.addEventListener('change', () => calculateKPIs());
-    if (btnResetChartDates) {
-        btnResetChartDates.addEventListener('click', () => {
-            if (chartDateFrom) chartDateFrom.value = '';
-            if (chartDateTo) chartDateTo.value = '';
-            calculateKPIs();
-        });
-    }
-
-
-
-
-
-    
     form.querySelectorAll('input').forEach(inp => inp.addEventListener('input', calculateKPIs));
 
     form.addEventListener('submit', (e) => {
@@ -265,21 +243,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const wrapper = document.querySelector('.chart-wrapper');
         if (!wrapper) return;
 
-               let rawItems = history.slice().reverse();
+        const rawItems = history.slice().reverse();
         rawItems.push(currentData);
-
-        const fromDate = document.getElementById('chartDateFrom')?.value;
-        const toDate = document.getElementById('chartDateTo')?.value;
-
-        if (fromDate || toDate) {
-            rawItems = rawItems.filter(item => {
-                if (!item.isoDate) return true;
-                if (fromDate && item.isoDate < fromDate) return false;
-                if (toDate && item.isoDate > toDate) return false;
-                return true;
-            });
-        }
-
         const items = groupItems(rawItems, currentChartMode);
 
         const W = 660, H = 310, padL = 46, padR = 52, padT = 22, padB = 64;
@@ -397,28 +362,132 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         document.head.appendChild(script);
     }
-    // Genera QR Code funzionante su #qrBox
-    const qrBox = document.getElementById('qrBox');
-    if (qrBox) {
-        const pageUrl = window.location.href.startsWith('http')
-            ? window.location.href
-            : 'https://github.io';
+    // Generatore QR Code reale offline (zero dipendenze esterne)
+    (function makeLocalQR() {
+        const box = document.getElementById('qrBox');
+        if (!box) return;
+        const text = 'https://neveinabruzzo.github.io/ChronoMaint/';
+        const size = 33;
+        const m = new Int8Array(size * size).fill(-1);
+        const setM = (r, c, v) => m.set(Array.of(v), r * size + c);
+        const getM = (r, c) => m.at(r * size + c);
 
-        const qrScript = document.createElement('script');
-        qrScript.src = 'https://cloudflare.com';
-        qrScript.onload = () => {
-            qrBox.innerHTML = '';
-            new QRCode(qrBox, {
-                text: pageUrl,
-                width: 84,
-                height: 84,
-                colorDark: '#0f172a',
-                colorLight: '#ffffff',
-                correctLevel: QRCode.CorrectLevel.M
-            });
-        };
-        document.head.appendChild(qrScript);
-    }
+        function finder(r, c) {
+            for (let i = -1; i <= 7; i++) {
+                for (let j = -1; j <= 7; j++) {
+                    if (r + i >= 0 && r + i < size && c + j >= 0 && c + j < size) {
+                        const on = (i >= 0 && i <= 6 && (j === 0 || j === 6)) ||
+                                   (j >= 0 && j <= 6 && (i === 0 || i === 6)) ||
+                                   (i >= 2 && i <= 4 && j >= 2 && j <= 4);
+                        setM(r + i, c + j, on ? 1 : 0);
+                    }
+                }
+            }
+        }
+        finder(0, 0);
+        finder(0, size - 7);
+        finder(size - 7, 0);
+
+        for (let i = -2; i <= 2; i++) {
+            for (let j = -2; j <= 2; j++) {
+                setM(26 + i, 26 + j, (Math.abs(i) === 2 || Math.abs(j) === 2 || (i === 0 && j === 0)) ? 1 : 0);
+            }
+        }
+        for (let i = 8; i < size - 8; i++) {
+            setM(i, 6, i % 2 === 0 ? 1 : 0);
+            setM(6, i, i % 2 === 0 ? 1 : 0);
+        }
+
+        const fmt = '111011111000100'.split('').map(Number);
+        for (let i = 0; i < 6; i++) {
+            setM(8, i, fmt.at(i));
+            setM(size - 1 - i, 8, fmt.at(i));
+        }
+        setM(8, 7, fmt.at(6));
+        setM(size - 7, 8, fmt.at(6));
+        setM(8, 8, fmt.at(7));
+        setM(8, size - 8, fmt.at(7));
+        setM(7, 8, fmt.at(8));
+        setM(8, size - 7, fmt.at(8));
+        for (let i = 0; i < 6; i++) {
+            setM(5 - i, 8, fmt.at(9 + i));
+            setM(8, size - 6 + i, fmt.at(9 + i));
+        }
+        setM(size - 8, 8, 1);
+
+        const bytes = Array.of(
+            0x40 | (text.length >> 4),
+            ((text.length & 0xf) << 4) | (text.charCodeAt(0) >> 4)
+        );
+        for (let i = 0; i < text.length - 1; i++) {
+            bytes.push(((text.charCodeAt(i) & 0xf) << 4) | (text.charCodeAt(i + 1) >> 4));
+        }
+        bytes.push((text.charCodeAt(text.length - 1) & 0xf) << 4);
+        while (bytes.length < 80) {
+            bytes.push(bytes.length % 2 === 0 ? 0xec : 0x11);
+        }
+
+        const exp = new Uint8Array(512);
+        const log = new Uint8Array(256);
+        for (let i = 0, x = 1; i < 255; i++) {
+            exp.set(Array.of(x), i);
+            exp.set(Array.of(x), i + 255);
+            log.set(Array.of(i), x);
+            x = (x << 1) ^ (x & 128 ? 0x11d : 0);
+        }
+
+        let gen = Array.of(1);
+        for (let i = 0; i < 20; i++) {
+            const nxt = new Array(gen.length + 1).fill(0);
+            for (let j = 0; j < gen.length; j++) {
+                nxt.splice(j, 1, nxt.at(j) ^ gen.at(j));
+                nxt.splice(j + 1, 1, nxt.at(j + 1) ^ exp.at(log.at(gen.at(j)) + i));
+            }
+            gen = nxt;
+        }
+
+        const ecc = new Array(20).fill(0);
+        for (const b of bytes) {
+            const f = b ^ ecc.shift();
+            ecc.push(0);
+            if (f !== 0) {
+                for (let j = 0; j < 20; j++) {
+                    ecc.splice(j, 1, ecc.at(j) ^ exp.at(log.at(gen.at(j + 1)) + log.at(f)));
+                }
+            }
+        }
+        const all = bytes.concat(ecc);
+
+        let bitIdx = 0;
+        let up = true;
+        for (let col = size - 1; col > 0; col -= 2) {
+            if (col === 6) col--;
+            for (let r = 0; r < size; r++) {
+                const row = up ? size - 1 - r : r;
+                for (let c = 0; c < 2; c++) {
+                    if (getM(row, col - c) === -1) {
+                        const bit = bitIdx < all.length * 8 ? (all.at(bitIdx >> 3) >> (7 - (bitIdx & 7))) & 1 : 0;
+                        bitIdx++;
+                        const mask = ((row + col - c) % 2 === 0) ? 1 : 0;
+                        setM(row, col - c, bit ^ mask);
+                    }
+                }
+            }
+            up = !up;
+        }
+
+        let rects = '';
+        for (let r = 0; r < size; r++) {
+            for (let c = 0; c < size; c++) {
+                if (getM(r, c) === 1) {
+                    rects += '<rect x="' + c + '" y="' + r + '" width="1" height="1"/>';
+                }
+            }
+        }
+        box.innerHTML = '<svg viewBox="0 0 ' + size + ' ' + size + '" width="84" height="84" shape-rendering="crispEdges"><rect width="' + size + '" height="' + size + '" fill="#fff"/><g fill="#0f172a">' + rects + '</g></svg>';
+    })();
+
+
 
 
 
