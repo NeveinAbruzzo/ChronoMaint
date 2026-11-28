@@ -9,6 +9,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const daysCountBadge = document.getElementById('daysCountBadge');
 
     let history = JSON.parse(localStorage.getItem('chronomaint_v5')) || [];
+    let currentChartMode = 'periodo';
 
     function formatDateIT(iso) {
         if (!iso) return '';
@@ -52,9 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    selectMese.addEventListener('change', () => {
-        applyMonthSelection(selectMese.value);
-    });
+    selectMese.addEventListener('change', () => applyMonthSelection(selectMese.value));
 
     [dataInizio, dataFine, oreTurno].forEach(el => {
         el.addEventListener('change', () => {
@@ -65,6 +64,18 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     });
 
+    document.querySelectorAll('#chartModeButtons button').forEach(btn => {
+        btn.addEventListener('click', () => {
+            currentChartMode = btn.dataset.mode;
+            document.querySelectorAll('#chartModeButtons button').forEach(b => {
+                const active = b.dataset.mode === currentChartMode;
+                b.style.backgroundColor = active ? '#3b82f6' : '#0f172a';
+                b.style.color = active ? '#ffffff' : '#94a3b8';
+                b.style.borderColor = active ? '#3b82f6' : '#334155';
+            });
+            calculateKPIs();
+        });
+    });
     form.querySelectorAll('input').forEach(inp => inp.addEventListener('input', calculateKPIs));
 
     form.addEventListener('submit', (e) => {
@@ -127,16 +138,11 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('valMTTF').innerHTML = mttf.toFixed(1) + ' <span>ore</span>';
         document.getElementById('valMDT').innerHTML = mdt.toFixed(1) + ' <span>ore</span>';
 
-        document.getElementById('valDisponibilita').textContent = disp.toFixed(1) + '%';
-        document.getElementById('availBar').style.width = disp.toFixed(1) + '%';
-        document.getElementById('valOEE').textContent = oee.toFixed(1) + '%';
-        document.getElementById('oeeBar').style.width = oee.toFixed(1) + '%';
-
         document.getElementById('totInterventi').textContent = totInt;
         document.getElementById('oreUptime').textContent = uptime.toFixed(1) + ' h';
         document.getElementById('incidenzaPrev').textContent = incPrev.toFixed(1) + '%';
 
-               const res = {
+        const res = {
             periodo: periodo,
             intervallo: intervallo,
             isoDate: dataInizio.value,
@@ -152,23 +158,33 @@ document.addEventListener('DOMContentLoaded', () => {
         updateChart(res);
         return res;
     }
-
     function getGroupKeyAndLabel(item, mode) {
         let y = new Date().getFullYear();
         let m = new Date().getMonth() + 1;
+        let d = new Date().getDate();
 
         if (item.isoDate && item.isoDate.includes('-')) {
             const p = item.isoDate.split('-');
             y = parseInt(p.shift(), 10);
             m = parseInt(p.shift(), 10);
+            d = parseInt(p.shift(), 10) || 1;
         } else if (item.intervallo && item.intervallo.includes('/')) {
             const firstPart = item.intervallo.split('→').shift().trim();
             const p = firstPart.split('/');
-            p.shift();
+            d = parseInt(p.shift(), 10) || d;
             m = parseInt(p.shift(), 10) || m;
             y = parseInt(p.shift(), 10) || y;
         }
 
+        if (mode === 'settimana') {
+            const dt = new Date(Date.UTC(y, m - 1, d));
+            const dayNum = dt.getUTCDay() || 7;
+            dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
+            const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+            const weekNo = Math.ceil((((dt - yearStart) / 86400000) + 1) / 7);
+            const weekYear = dt.getUTCFullYear();
+            return { key: weekYear + '-W' + String(weekNo).padStart(2, '0'), label: 'Sett. ' + weekNo + ' (' + weekYear + ')' };
+        }
         if (mode === 'mese') {
             const nome = new Date(y, m - 1, 1).toLocaleDateString('it-IT', { month: 'short', year: 'numeric' });
             return { key: y + '-' + String(m).padStart(2, '0'), label: nome.charAt(0).toUpperCase() + nome.slice(1) };
@@ -221,45 +237,24 @@ document.addEventListener('DOMContentLoaded', () => {
             };
         });
     }
-
     function updateChart(currentData) {
         const wrapper = document.querySelector('.chart-wrapper');
         if (!wrapper) return;
 
-        const chartHeader = document.querySelector('.chart-header');
-        let groupSelect = document.getElementById('chartGroupSelect');
-        if (chartHeader && !groupSelect) {
-            groupSelect = document.createElement('select');
-            groupSelect.id = 'chartGroupSelect';
-            groupSelect.style.cssText = 'width:auto;padding:6px 12px;font-size:0.82rem;background:#0f172a;color:#f8fafc;border:1px solid #3b82f6;border-radius:8px;cursor:pointer;';
-            groupSelect.innerHTML =
-                '<option value="periodo">Vista: Singolo Periodo</option>' +
-                '<option value="mese">Vista: Per Mese</option>' +
-                '<option value="trimestre">Vista: Per Trimestre</option>' +
-                '<option value="semestre">Vista: Per Semestre</option>' +
-                '<option value="anno">Vista: Per Anno</option>';
-            chartHeader.appendChild(groupSelect);
-            groupSelect.addEventListener('change', () => calculateKPIs());
-        }
-
-        const mode = groupSelect ? groupSelect.value : 'periodo';
         const rawItems = history.slice().reverse();
         rawItems.push(currentData);
-        const items = groupItems(rawItems, mode);
-        const W = 660;
-        const H = 310;
-        const padL = 46;
-        const padR = 52;
-        const padT = 22;
-        const padB = 64;
+        const items = groupItems(rawItems, currentChartMode);
+
+        const W = 660, H = 310, padL = 46, padR = 52, padT = 22, padB = 64;
         const plotW = W - padL - padR;
         const plotH = H - padT - padB;
         const targetVal = 85;
 
         let maxHours = 10;
         items.forEach(item => {
-            const vals = [parseFloat(item.mtbf) || 0, parseFloat(item.mttf) || 0, parseFloat(item.mttr) || 0, parseFloat(item.mdt) || 0];
-            vals.forEach(v => { if (v > maxHours) maxHours = v; });
+            [parseFloat(item.mtbf) || 0, parseFloat(item.mttf) || 0, parseFloat(item.mttr) || 0, parseFloat(item.mdt) || 0].forEach(v => {
+                if (v > maxHours) maxHours = v;
+            });
         });
         maxHours = Math.ceil(maxHours / 10) * 10;
 
@@ -292,7 +287,6 @@ document.addEventListener('DOMContentLoaded', () => {
         svg += '<text x="' + (padL + 6) + '" y="' + (yTarget - 5) + '" fill="#cbd5e1" font-size="10" font-weight="600">Target ' + targetVal + '%</text>';
 
         const count = items.length;
-
         items.forEach((item, idx) => {
             const x = count === 1 ? padL + plotW / 2 : padL + (idx / (count - 1)) * plotW;
             svg += '<line x1="' + x + '" y1="' + padT + '" x2="' + x + '" y2="' + (padT + plotH) + '" stroke="rgba(51,65,85,0.45)" stroke-width="1"/>';
@@ -301,24 +295,18 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         seriesList.forEach(s => {
-            let pts = '';
-            let dots = '';
-
+            let pts = '', dots = '';
             items.forEach((item, idx) => {
                 const x = count === 1 ? padL + plotW / 2 : padL + (idx / (count - 1)) * plotW;
                 const raw = parseFloat(item[s.key]) || 0;
                 const ratio = s.axis === 'pct' ? Math.min(100, Math.max(0, raw)) / 100 : Math.min(maxHours, Math.max(0, raw)) / maxHours;
                 const y = padT + plotH - ratio * plotH;
-
                 pts += (idx > 0 ? ' ' : '') + x.toFixed(1) + ',' + y.toFixed(1);
                 dots += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4" fill="' + s.color + '" stroke="#0f172a" stroke-width="1.2"><title>' + item.periodo + ' - ' + s.label + ': ' + raw + s.unit + '</title></circle>';
                 dots += '<text x="' + x.toFixed(1) + '" y="' + (y - 7).toFixed(1) + '" fill="' + s.color + '" font-size="9.5" font-weight="700" text-anchor="middle">' + raw + s.unit + '</text>';
             });
-
             svg += '<g class="chart-series-' + s.key + '">';
-            if (count > 1) {
-                svg += '<polyline fill="none" stroke="' + s.color + '" stroke-width="2.2" points="' + pts + '"/>';
-            }
+            if (count > 1) svg += '<polyline fill="none" stroke="' + s.color + '" stroke-width="2.2" points="' + pts + '"/>';
             svg += dots + '</g>';
         });
 
@@ -326,16 +314,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let legend = '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:8px;font-size:11.5px;color:#e2e8f0;">';
         seriesList.forEach(s => {
-            legend += '<label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;margin:0;">' +
-                '<input type="checkbox" checked data-series="' + s.key + '" style="width:auto;accent-color:' + s.color + ';cursor:pointer;">' +
-                '<span style="color:' + s.color + ';font-weight:700;">●―</span> ' + s.label +
-                '</label>';
+            legend += '<label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;margin:0;"><input type="checkbox" checked data-series="' + s.key + '" style="width:auto;accent-color:' + s.color + ';cursor:pointer;"><span style="color:' + s.color + ';font-weight:700;">●―</span> ' + s.label + '</label>';
         });
         legend += '</div>';
 
         wrapper.style.height = 'auto';
         wrapper.innerHTML = svg + legend;
-
         wrapper.querySelectorAll('input[data-series]').forEach(cb => {
             cb.addEventListener('change', () => {
                 const grp = wrapper.querySelector('.chart-series-' + cb.dataset.series);
@@ -347,18 +331,9 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderHistory() {
         const tbody = document.getElementById('historyTableBody');
         if (!tbody) return;
-        if (history.length === 0) {
-            tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:#94a3b8;">Nessun periodo salvato.</td></tr>';
-            return;
-        }
-        tbody.innerHTML = history.map(i =>
-            '<tr><td><strong>' + i.periodo + '</strong></td>' +
-            '<td style="color:#94a3b8;font-size:0.8rem;">' + i.intervallo + '</td>' +
-            '<td>' + i.numGuasti + ' Guasti / ' + i.numPreventive + ' Prev.</td>' +
-            '<td>' + i.mtbf + ' h</td><td>' + i.mttr + ' h</td><td>' + i.mttf + ' h</td><td>' + i.mdt + ' h</td>' +
-            '<td><span style="color:#10b981;font-weight:600;">' + i.disponibilita + '%</span></td>' +
-            '<td><span style="color:#38bdf8;font-weight:600;">' + i.oee + '%</span></td></tr>'
-        ).join('');
+        tbody.innerHTML = history.length === 0
+            ? '<tr><td colspan="9" style="text-align:center;color:#94a3b8;">Nessun periodo salvato.</td></tr>'
+            : history.map(i => '<tr><td><strong>' + i.periodo + '</strong></td><td style="color:#94a3b8;font-size:0.8rem;">' + i.intervallo + '</td><td>' + i.numGuasti + ' Guasti / ' + i.numPreventive + ' Prev.</td><td>' + i.mtbf + ' h</td><td>' + i.mttr + ' h</td><td>' + i.mttf + ' h</td><td>' + i.mdt + ' h</td><td><span style="color:#10b981;font-weight:600;">' + i.disponibilita + '%</span></td><td><span style="color:#38bdf8;font-weight:600;">' + i.oee + '%</span></td></tr>').join('');
     }
 
     setToTodayMonth();
