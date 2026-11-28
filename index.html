@@ -156,14 +156,17 @@
 
                 <!-- NUOVO GRAFICO PERCENTUALI & TEMPI -->
                 <div class="card chart-card">
-                    <div class="chart-header">
-                        <h3>Andamento Percentuali (Disponibilità & OEE/EOO)</h3>
-                        <span class="chart-sub">Confronto periodi salvati + periodo attuale</span>
+                                        <div class="chart-header">
+                        <h3>Andamento KPI & Percentuali</h3>
+                        <div id="chartModeButtons" style="display:flex; flex-wrap:wrap; gap:6px;">
+                            <button type="button" data-mode="periodo" class="mode-btn active" style="padding:5px 10px; font-size:0.78rem; border-radius:6px; border:1px solid #3b82f6; background:#3b82f6; color:#fff;">Periodo</button>
+                            <button type="button" data-mode="mese" class="mode-btn" style="padding:5px 10px; font-size:0.78rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Mese</button>
+                            <button type="button" data-mode="trimestre" class="mode-btn" style="padding:5px 10px; font-size:0.78rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Trimestre</button>
+                            <button type="button" data-mode="semestre" class="mode-btn" style="padding:5px 10px; font-size:0.78rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Semestre</button>
+                            <button type="button" data-mode="anno" class="mode-btn" style="padding:5px 10px; font-size:0.78rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Anno</button>
+                        </div>
                     </div>
-                    <div class="chart-wrapper">
-                        <canvas id="kpiChart"></canvas>
-                    </div>
-                </div>
+
 
                 <!-- Griglia 4 KPI Principali -->
                 <div class="kpi-grid">
