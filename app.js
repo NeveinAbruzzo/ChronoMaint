@@ -362,15 +362,15 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         document.head.appendChild(script);
     }
-
-
-        // Generatore QR Code reale offline (zero dipendenze esterne)
+    // Generatore QR Code reale offline (zero dipendenze esterne)
     (function makeLocalQR() {
         const box = document.getElementById('qrBox');
         if (!box) return;
         const text = 'https://github.io';
-        const size = 33; // QR Versione 4 (33x33)
-        const m = Array.from({ length: size }, () => Array(size).fill(null));
+        const size = 33;
+        const m = new Int8Array(size * size).fill(-1);
+        const setM = (r, c, v) => m.set(Array.of(v), r * size + c);
+        const getM = (r, c) => m.at(r * size + c);
 
         function finder(r, c) {
             for (let i = -1; i <= 7; i++) {
@@ -379,70 +379,97 @@ document.addEventListener('DOMContentLoaded', () => {
                         const on = (i >= 0 && i <= 6 && (j === 0 || j === 6)) ||
                                    (j >= 0 && j <= 6 && (i === 0 || i === 6)) ||
                                    (i >= 2 && i <= 4 && j >= 2 && j <= 4);
-                        m[r + i][c + j] = on ? 1 : 0;
+                        setM(r + i, c + j, on ? 1 : 0);
                     }
                 }
             }
         }
-        finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+        finder(0, 0);
+        finder(0, size - 7);
+        finder(size - 7, 0);
 
-        // Alignment pattern V4 a (26, 26)
         for (let i = -2; i <= 2; i++) {
             for (let j = -2; j <= 2; j++) {
-                m[26 + i][26 + j] = (Math.abs(i) === 2 || Math.abs(j) === 2 || (i === 0 && j === 0)) ? 1 : 0;
+                setM(26 + i, 26 + j, (Math.abs(i) === 2 || Math.abs(j) === 2 || (i === 0 && j === 0)) ? 1 : 0);
             }
         }
         for (let i = 8; i < size - 8; i++) {
-            m[6][i] = m[i][6] = i % 2 === 0 ? 1 : 0;
+            setM(i, 6, i % 2 === 0 ? 1 : 0);
+            setM(6, i, i % 2 === 0 ? 1 : 0);
         }
-        // Format info (Mask 0, ECC L)
-        const fmt =;
-        for (let i = 0; i < 6; i++) m[8][i] = m[size - 1 - i][8] = fmt[i];
-        m[8][7] = m[size - 7][8] = fmt[6];
-        m[8][8] = m[8][size - 8] = fmt[7];
-        m[7][8] = m[8][size - 7] = fmt[8];
-        for (let i = 0; i < 6; i++) m[5 - i][8] = m[8][size - 6 + i] = fmt[9 + i];
-        m[size - 8][8] = 1;
 
-        // Codifica Byte mode + Reed-Solomon ECC (80 data codewords, 20 ECC codewords per V4-L)
-        const bytes = [0x40 | (text.length >> 4), ((text.length & 0xf) << 4) | (text.charCodeAt(0) >> 4)];
+        const fmt = '111011111000100'.split('').map(Number);
+        for (let i = 0; i < 6; i++) {
+            setM(8, i, fmt.at(i));
+            setM(size - 1 - i, 8, fmt.at(i));
+        }
+        setM(8, 7, fmt.at(6));
+        setM(size - 7, 8, fmt.at(6));
+        setM(8, 8, fmt.at(7));
+        setM(8, size - 8, fmt.at(7));
+        setM(7, 8, fmt.at(8));
+        setM(8, size - 7, fmt.at(8));
+        for (let i = 0; i < 6; i++) {
+            setM(5 - i, 8, fmt.at(9 + i));
+            setM(8, size - 6 + i, fmt.at(9 + i));
+        }
+        setM(size - 8, 8, 1);
+
+        const bytes = Array.of(
+            0x40 | (text.length >> 4),
+            ((text.length & 0xf) << 4) | (text.charCodeAt(0) >> 4)
+        );
         for (let i = 0; i < text.length - 1; i++) {
             bytes.push(((text.charCodeAt(i) & 0xf) << 4) | (text.charCodeAt(i + 1) >> 4));
         }
         bytes.push((text.charCodeAt(text.length - 1) & 0xf) << 4);
-        while (bytes.length < 80) bytes.push(bytes.length % 2 === 0 ? 0xec : 0x11);
+        while (bytes.length < 80) {
+            bytes.push(bytes.length % 2 === 0 ? 0xec : 0x11);
+        }
 
-        // GF(256) Reed-Solomon 20 ECC bytes
-        const exp = new Uint8Array(512), log = new Uint8Array(256);
-        for (let i = 0, x = 1; i < 255; i++) { exp[i] = exp[i + 255] = x; log[x] = i; x = (x << 1) ^ (x & 128 ? 0x11d : 0); }
-        let gen =;
+        const exp = new Uint8Array(512);
+        const log = new Uint8Array(256);
+        for (let i = 0, x = 1; i < 255; i++) {
+            exp.set(Array.of(x), i);
+            exp.set(Array.of(x), i + 255);
+            log.set(Array.of(i), x);
+            x = (x << 1) ^ (x & 128 ? 0x11d : 0);
+        }
+
+        let gen = Array.of(1);
         for (let i = 0; i < 20; i++) {
             const nxt = new Array(gen.length + 1).fill(0);
             for (let j = 0; j < gen.length; j++) {
-                nxt[j] ^= gen[j];
-                nxt[j + 1] ^= exp[log[gen[j]] + i];
+                nxt.splice(j, 1, nxt.at(j) ^ gen.at(j));
+                nxt.splice(j + 1, 1, nxt.at(j + 1) ^ exp.at(log.at(gen.at(j)) + i));
             }
             gen = nxt;
         }
+
         const ecc = new Array(20).fill(0);
         for (const b of bytes) {
             const f = b ^ ecc.shift();
             ecc.push(0);
-            if (f !== 0) for (let j = 0; j < 20; j++) ecc[j] ^= exp[log[gen[j + 1]] + log[f]];
+            if (f !== 0) {
+                for (let j = 0; j < 20; j++) {
+                    ecc.splice(j, 1, ecc.at(j) ^ exp.at(log.at(gen.at(j + 1)) + log.at(f)));
+                }
+            }
         }
         const all = bytes.concat(ecc);
 
-        let bitIdx = 0, up = true;
+        let bitIdx = 0;
+        let up = true;
         for (let col = size - 1; col > 0; col -= 2) {
             if (col === 6) col--;
             for (let r = 0; r < size; r++) {
                 const row = up ? size - 1 - r : r;
                 for (let c = 0; c < 2; c++) {
-                    if (m[row][col - c] === null) {
-                        const bit = bitIdx < all.length * 8 ? (all[bitIdx >> 3] >> (7 - (bitIdx & 7))) & 1 : 0;
+                    if (getM(row, col - c) === -1) {
+                        const bit = bitIdx < all.length * 8 ? (all.at(bitIdx >> 3) >> (7 - (bitIdx & 7))) & 1 : 0;
                         bitIdx++;
                         const mask = ((row + col - c) % 2 === 0) ? 1 : 0;
-                        m[row][col - c] = bit ^ mask;
+                        setM(row, col - c, bit ^ mask);
                     }
                 }
             }
@@ -452,14 +479,13 @@ document.addEventListener('DOMContentLoaded', () => {
         let rects = '';
         for (let r = 0; r < size; r++) {
             for (let c = 0; c < size; c++) {
-                if (m[r][c] === 1) rects += '<rect x="' + c + '" y="' + r + '" width="1" height="1"/>';
+                if (getM(r, c) === 1) {
+                    rects += '<rect x="' + c + '" y="' + r + '" width="1" height="1"/>';
+                }
             }
         }
         box.innerHTML = '<svg viewBox="0 0 ' + size + ' ' + size + '" width="84" height="84" shape-rendering="crispEdges"><rect width="' + size + '" height="' + size + '" fill="#fff"/><g fill="#0f172a">' + rects + '</g></svg>';
     })();
-
-
-
 
 
 
