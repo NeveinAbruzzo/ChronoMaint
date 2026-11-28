@@ -366,7 +366,7 @@ document.addEventListener('DOMContentLoaded', () => {
     (function makeLocalQR() {
         const box = document.getElementById('qrBox');
         if (!box) return;
-        const text = 'https://github.io';
+        const text = 'https://neveinabruzzo.github.io/ChronoMaint/';
         const size = 33;
         const m = new Int8Array(size * size).fill(-1);
         const setM = (r, c, v) => m.set(Array.of(v), r * size + c);
