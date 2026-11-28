@@ -1,1 +1,184 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChronoMaint — Calcolo KPI Manutenzione</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://googleapis.com" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="topbar">
+            <div class="logo">
+                <span class="logo-icon">⚡</span>
+                <h1>Chrono<span>Maint</span></h1>
+            </div>
+            <div class="period-badge" id="periodBadge">Analisi Periodo Corrente</div>
+        </header>
+
+        <main class="dashboard-grid">
+            <!-- Colonna Sinistra: Inserimento Dati -->
+            <section class="card input-section">
+                <h2>Parametri del Periodo</h2>
+                <p class="subtitle">Inserisci i dati operativi per calcolare i KPI in automatico.</p>
+
+                <form id="kpiForm">
+                    <div class="form-group">
+                        <label for="periodo">Nome / Riferimento Periodo</label>
+                        <input type="text" id="periodo" placeholder="Es. Q4 2026 - Linea Imballaggio" value="Periodo Corrente">
+                    </div>
+
+                    <div class="input-row">
+                        <div class="form-group">
+                            <label for="tempoTotale">Ore Totali Pianificate (h)</label>
+                            <input type="number" id="tempoTotale" min="1" step="0.5" value="720" required>
+                            <small>Tempo totale di turno/calendario</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="numGuasti">N° Guasti (Interventi a guasto)</label>
+                            <input type="number" id="numGuasti" min="0" step="1" value="4" required>
+                            <small>Eventi di rottura improvvisa</small>
+                        </div>
+                    </div>
+
+                    <div class="input-row">
+                        <div class="form-group">
+                            <label for="oreRiparazione">Ore Effettive Riparazione (h)</label>
+                            <input type="number" id="oreRiparazione" min="0" step="0.1" value="12" required>
+                            <small>Solo tempo tecnico attivo (per MTTR)</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="oreFermoGuasto">Ore Fermo Totale per Guasti (h)</label>
+                            <input type="number" id="oreFermoGuasto" min="0" step="0.1" value="18" required>
+                            <small>Include attese ricambi e diagnostica</small>
+                        </div>
+                    </div>
+
+                    <div class="divider"><span>Manutenzione Preventiva</span></div>
+
+                    <div class="input-row">
+                        <div class="form-group">
+                            <label for="numPreventive">N° Interventi Preventiva</label>
+                            <input type="number" id="numPreventive" min="0" step="1" value="6" required>
+                            <small>Interventi programmati</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="orePreventiva">Ore Fermo Preventiva (h)</label>
+                            <input type="number" id="orePreventiva" min="0" step="0.1" value="10" required>
+                            <small>Tempo totale fermo programmato</small>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <button type="submit" class="btn-primary">Aggiorna e Salva nel Registro</button>
+                        <button type="button" id="btnReset" class="btn-secondary">Reset</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Colonna Destra: Risultati KPI -->
+            <section class="results-section">
+                <!-- Banner Disponibilità -->
+                <div class="card availability-card">
+                    <div class="avail-info">
+                        <span class="label">Disponibilità Operativa Impianto</span>
+                        <h3 id="valDisponibilita">96.1%</h3>
+                    </div>
+                    <div class="progress-bar-bg">
+                        <div class="progress-bar-fill" id="availBar" style="width: 96.1%;"></div>
+                    </div>
+                </div>
+
+                <!-- Griglia 4 KPI Principali -->
+                <div class="kpi-grid">
+                    <div class="card kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-tag tag-blue">MTBF</span>
+                            <span class="kpi-info" title="Mean Time Between Failures: Tempo medio tra un guasto e il successivo">ⓘ</span>
+                        </div>
+                        <div class="kpi-value" id="valMTBF">175.5 <span>ore</span></div>
+                        <div class="kpi-desc">Tempo medio tra i guasti</div>
+                    </div>
+
+                    <div class="card kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-tag tag-orange">MTTR</span>
+                            <span class="kpi-info" title="Mean Time To Repair: Tempo medio necessario per la sola riparazione tecnica">ⓘ</span>
+                        </div>
+                        <div class="kpi-value" id="valMTTR">3.0 <span>ore</span></div>
+                        <div class="kpi-desc">Tempo medio di riparazione</div>
+                    </div>
+
+                    <div class="card kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-tag tag-green">MTTF</span>
+                            <span class="kpi-info" title="Mean Time To Failure: Tempo medio operativo prima che si verifichi un guasto">ⓘ</span>
+                        </div>
+                        <div class="kpi-value" id="valMTTF">172.5 <span>ore</span></div>
+                        <div class="kpi-desc">Tempo medio al guasto (Uptime)</div>
+                    </div>
+
+                    <div class="card kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-tag tag-purple">MDT</span>
+                            <span class="kpi-info" title="Mean Down Time: Tempo medio complessivo di fermo macchina (guasti + attese + preventiva)">ⓘ</span>
+                        </div>
+                        <div class="kpi-value" id="valMDT">2.8 <span>ore</span></div>
+                        <div class="kpi-desc">Tempo medio di fermo totale</div>
+                    </div>
+                </div>
+
+                <!-- Riepilogo Interventi -->
+                <div class="card summary-card">
+                    <h3>Riepilogo Tempi del Periodo</h3>
+                    <div class="summary-stats">
+                        <div class="stat-item">
+                            <span>Interventi Totali</span>
+                            <strong id="totInterventi">10</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span>Ore Uptime Effettivo</span>
+                            <strong id="oreUptime">692.0 h</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span>Incidenza Preventiva</span>
+                            <strong id="incidenzaPrev">35.7%</strong>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Tabella Storico Periodi Salvati -->
+        <section class="card history-section">
+            <div class="history-header">
+                <h3>Storico Calcoli Periodici</h3>
+                <button type="button" id="btnClearHistory" class="btn-text">Svuota Storico</button>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Periodo</th>
+                            <th>Interventi (Guasti/Prev.)</th>
+                            <th>MTBF</th>
+                            <th>MTTR</th>
+                            <th>MTTF</th>
+                            <th>MDT</th>
+                            <th>Disponibilità</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody">
+                        <!-- Popolato via JS -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
 
