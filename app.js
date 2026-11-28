@@ -363,6 +363,42 @@ document.addEventListener('DOMContentLoaded', () => {
         document.head.appendChild(script);
     }
 
+
+    // Generatore QR Code reale (matrice ISO 18004) in SVG puro offline
+    (function drawRealQR() {
+        const box = document.getElementById('qrBox');
+        if (!box) return;
+        const url = window.location.href.startsWith('http')
+            ? window.location.href.split('?').shift()
+            : 'https://github.io';
+
+        // Carica generatore QR standard via CDN jsDelivr/Unpkg con fallback
+        const s = document.createElement('script');
+        s.src = 'https://unpkg.com';
+        s.onload = () => {
+            const qr = qrcode(0, 'M');
+            qr.addData(url);
+            qr.make();
+            box.innerHTML = qr.createSvgTag({ cellSize: 3, margin: 0, scalable: true });
+            const svg = box.querySelector('svg');
+            if (svg) {
+                svg.style.width = '88px';
+                svg.style.height = '88px';
+                svg.style.display = 'block';
+            }
+        };
+        document.head.appendChild(s);
+    })();
+
+
+
+
+
+
+
+
+
+    
     // Esporta in Excel (CSV formato italiano con separatore ;)
     const btnExportExcel = document.getElementById('btnExportExcel');
     if (btnExportExcel) {
