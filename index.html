@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ChronoMaint — Calcolo KPI Manutenzione & OEE</title>
     <link rel="stylesheet" href="style.css">
-    <link href="https://googleapis.com" rel="stylesheet">
+    
     <!-- Libreria Grafici Chart.js -->
    
 </head>
@@ -190,3 +190,69 @@
                             <span class="kpi-tag tag-green">MTTF</span>
                             <span class="kpi-info" title="Mean Time To Failure: Tempo medio operativo prima che si verifichi un guasto">ⓘ</span>
                         </div>
+                        <div class="kpi-value" id="valMTTF">172.5 <span>ore</span></div>
+                        <div class="kpi-desc">Tempo medio al guasto (Uptime)</div>
+                    </div>
+
+                    <div class="card kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-tag tag-purple">MDT</span>
+                            <span class="kpi-info" title="Mean Down Time: Tempo medio complessivo di fermo macchina (guasti + attese + preventiva)">ⓘ</span>
+                        </div>
+                        <div class="kpi-value" id="valMDT">2.8 <span>ore</span></div>
+                        <div class="kpi-desc">Tempo medio di fermo totale</div>
+                    </div>
+                </div>
+
+                <!-- Riepilogo Interventi -->
+                <div class="card summary-card">
+                    <h3>Riepilogo Tempi del Periodo</h3>
+                    <div class="summary-stats">
+                        <div class="stat-item">
+                            <span>Interventi Totali</span>
+                            <strong id="totInterventi">10</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span>Ore Uptime Effettivo</span>
+                            <strong id="oreUptime">692.0 h</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span>Incidenza Preventiva</span>
+                            <strong id="incidenzaPrev">35.7%</strong>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Tabella Storico Periodi Salvati -->
+        <section class="card history-section">
+            <div class="history-header">
+                <h3>Storico Calcoli Periodici</h3>
+                <button type="button" id="btnClearHistory" class="btn-text">Svuota Storico</button>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Periodo</th>
+                            <th>Intervallo</th>
+                            <th>Interventi (Guasti/Prev.)</th>
+                            <th>MTBF</th>
+                            <th>MTTR</th>
+                            <th>MTTF</th>
+                            <th>MDT</th>
+                            <th>Disponibilità</th>
+                            <th>OEE / EOO</th>
+                        </tr>
+                    </thead>
+                    <tbody id="historyTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <script src="app.js?v=6"></script>
+</body>
+</html>
