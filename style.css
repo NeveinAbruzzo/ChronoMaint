@@ -120,7 +120,7 @@ h2 {
 }
 
 .form-group {
-    margin-bottom: 16px;
+    margin-bottom: 14px;
 }
 
 label {
@@ -156,7 +156,7 @@ small {
 .divider {
     position: relative;
     text-align: center;
-    margin: 20px 0;
+    margin: 18px 0;
 }
 
 .divider::before {
@@ -175,7 +175,7 @@ small {
     z-index: 2;
     background: var(--bg-card);
     padding: 0 12px;
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     color: var(--text-secondary);
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -226,6 +226,22 @@ button {
     gap: 20px;
 }
 
+.top-metrics-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+@media (max-width: 550px) {
+    .top-metrics-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.availability-card {
+    padding: 20px;
+}
+
 .availability-card .avail-info {
     display: flex;
     justify-content: space-between;
@@ -234,13 +250,17 @@ button {
 }
 
 .availability-card .label {
-    font-size: 0.9rem;
+    font-size: 0.85rem;
     color: var(--text-secondary);
 }
 
 .availability-card h3 {
-    font-size: 1.8rem;
+    font-size: 1.6rem;
     color: #10b981;
+}
+
+.availability-card h3.oee-color {
+    color: #38bdf8;
 }
 
 .progress-bar-bg {
@@ -256,6 +276,10 @@ button {
     background: linear-gradient(90deg, #3b82f6, #10b981);
     border-radius: 99px;
     transition: width 0.4s ease;
+}
+
+.oee-bar-fill {
+    background: linear-gradient(90deg, #6366f1, #38bdf8);
 }
 
 /* KPI Cards */
@@ -379,4 +403,3 @@ th {
     font-size: 0.8rem;
     text-transform: uppercase;
 }
-
