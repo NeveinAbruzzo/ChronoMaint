@@ -72,7 +72,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 b.style.backgroundColor = active ? '#3b82f6' : '#0f172a';
                 b.style.color = active ? '#ffffff' : '#94a3b8';
                 b.style.borderColor = active ? '#3b82f6' : '#334155';
+                
             });
+            
             calculateKPIs();
         });
     });
@@ -339,4 +341,92 @@ document.addEventListener('DOMContentLoaded', () => {
     setToTodayMonth();
     renderHistory();
     calculateKPIs();
+
+
+        // Aggiorna QR Code con l'URL reale della pagina
+    const qrImg = document.getElementById('qrCodeImg');
+    if (qrImg && window.location.href.startsWith('http')) {
+        qrImg.src = 'https://qrserver.com' + encodeURIComponent(window.location.href);
+    }
+
+    // Esporta in Excel (CSV formato italiano con separatore ;)
+    const btnExportExcel = document.getElementById('btnExportExcel');
+    if (btnExportExcel) {
+        btnExportExcel.addEventListener('click', () => {
+            if (history.length === 0) {
+                alert('Salva almeno un periodo prima di esportare in Excel.');
+                return;
+            }
+            const headers = ['Periodo', 'Intervallo', 'DataISO', 'Guasti', 'Preventive', 'MTBF_h', 'MTTR_h', 'MTTF_h', 'MDT_h', 'Disponibilita_%', 'OEE_EOO_%'];
+            const rows = history.map(i => [
+                '"' + (i.periodo || '').replace(/"/g, '""') + '"',
+                '"' + (i.intervallo || '') + '"',
+                i.isoDate || '',
+                i.numGuasti,
+                i.numPreventive,
+                String(i.mtbf).replace('.', ','),
+                String(i.mttr).replace('.', ','),
+                String(i.mttf).replace('.', ','),
+                String(i.mdt).replace('.', ','),
+                String(i.disponibilita).replace('.', ','),
+                String(i.oee).replace('.', ',')
+            ].join(';'));
+
+            const csvContent = '\uFEFF' + headers.join(';') + '\n' + rows.join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = 'ChronoMaint_KPI_' + new Date().toISOString().slice(0, 10) + '.csv';
+            link.click();
+        });
+    }
+
+    // Importa da Excel (CSV)
+    const btnImportExcel = document.getElementById('btnImportExcel');
+    const excelFileInput = document.getElementById('excelFileInput');
+    if (btnImportExcel && excelFileInput) {
+        btnImportExcel.addEventListener('click', () => excelFileInput.click());
+
+        excelFileInput.addEventListener('change', (e) => {
+            const file = e.target.files.item(0);
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                const lines = ev.target.result.split(/\r?\n/).filter(l => l.trim().length > 0);
+                if (lines.length < 2) return;
+                const sep = lines.item ? ';' : (lines.at(0).includes(';') ? ';' : ',');
+                const imported = [];
+
+                for (let idx = 1; idx < lines.length; idx++) {
+                    const cols = lines.at(idx).split(sep).map(c => c.replace(/^"|"$/g, '').trim());
+                    if (cols.length >= 11) {
+                        imported.push({
+                            periodo: cols.at(0),
+                            intervallo: cols.at(1),
+                            isoDate: cols.at(2),
+                            numGuasti: parseInt(cols.at(3), 10) || 0,
+                            numPreventive: parseInt(cols.at(4), 10) || 0,
+                            mtbf: parseFloat(cols.at(5).replace(',', '.')).toFixed(1),
+                            mttr: parseFloat(cols.at(6).replace(',', '.')).toFixed(1),
+                            mttf: parseFloat(cols.at(7).replace(',', '.')).toFixed(1),
+                            mdt: parseFloat(cols.at(8).replace(',', '.')).toFixed(1),
+                            disponibilita: parseFloat(cols.at(9).replace(',', '.')).toFixed(1),
+                            oee: parseFloat(cols.at(10).replace(',', '.')).toFixed(1)
+                        });
+                    }
+                }
+
+                if (imported.length > 0) {
+                    history = imported.concat(history);
+                    localStorage.setItem('chronomaint_v5', JSON.stringify(history));
+                    renderHistory();
+                    calculateKPIs();
+                    alert('Importati ' + imported.length + ' periodi con successo!');
+                }
+                excelFileInput.value = '';
+            };
+            reader.readAsText(file, 'UTF-8');
+        });
+    }
+
 });
