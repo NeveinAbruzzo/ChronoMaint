@@ -8,21 +8,22 @@
 </head>
 <body>
     <div class="app-container">
-        <header class="topbar">
-            <div class="logo">
-                <span class="logo-icon">⚡</span>
-                <h1>Chrono<span>Maint</span></h1>
-            </div>
-            <div class="period-badge" id="periodBadge">Novembre 2026</div>
-        </header>
-
         <section class="card period-window">
-            <div class="period-window-header">
-                <div>
-                    <h2>📅 Finestra Periodo di Analisi</h2>
-                    <p class="subtitle">Seleziona un mese intero oppure intervallo specifico Dal / Al giorno.</p>
+            <div class="period-window-header" style="align-items: center; gap: 16px; flex-wrap: wrap;">
+                <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+                    <div class="logo">
+                        <span class="logo-icon">⚡</span>
+                        <h1>Chrono<span>Maint</span></h1>
+                    </div>
+                    <div style="border-left: 1px solid #334155; padding-left: 16px;">
+                        <h2 style="font-size: 1.05rem;">📅 Finestra Periodo di Analisi</h2>
+                        <p class="subtitle">Seleziona un mese intero oppure intervallo specifico Dal / Al giorno.</p>
+                    </div>
                 </div>
-                <div class="days-pill" id="daysCountBadge">30 giorni (720 h)</div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                    <div class="period-badge" id="periodBadge">Novembre 2026</div>
+                    <div class="days-pill" id="daysCountBadge">30 giorni (720 h)</div>
+                </div>
             </div>
 
             <div class="period-controls">
