@@ -346,7 +346,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Genera QR Code locale tramite libreria qrcode-generator (con fallback offline)
     const qrImg = document.getElementById('qrCodeImg');
     if (qrImg) {
-        const pageUrl = window.location.href.startsWith('http') ? window.location.href : 'https://github.io';
+        const pageUrl = window.location.href.startsWith('http') ? window.location.href : 'https://neveinabruzzo.github.io/ChronoMaint/';
         const script = document.createElement('script');
         script.src = 'https://cloudflare.com';
         script.onload = () => {
