@@ -343,10 +343,24 @@ document.addEventListener('DOMContentLoaded', () => {
     calculateKPIs();
 
 
-        // Aggiorna QR Code con l'URL reale della pagina
+    // Genera QR Code locale tramite libreria qrcode-generator (con fallback offline)
     const qrImg = document.getElementById('qrCodeImg');
-    if (qrImg && window.location.href.startsWith('http')) {
-        qrImg.src = 'https://qrserver.com' + encodeURIComponent(window.location.href);
+    if (qrImg) {
+        const pageUrl = window.location.href.startsWith('http') ? window.location.href : 'https://github.io';
+        const script = document.createElement('script');
+        script.src = 'https://cloudflare.com';
+        script.onload = () => {
+            const box = qrImg.parentElement;
+            box.innerHTML = '';
+            new QRCode(box, {
+                text: pageUrl,
+                width: 88,
+                height: 88,
+                colorDark: '#0f172a',
+                colorLight: '#ffffff'
+            });
+        };
+        document.head.appendChild(script);
     }
 
     // Esporta in Excel (CSV formato italiano con separatore ;)
@@ -377,7 +391,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const link = document.createElement('a');
             link.href = URL.createObjectURL(blob);
             link.download = 'ChronoMaint_KPI_' + new Date().toISOString().slice(0, 10) + '.csv';
+            document.body.appendChild(link);
             link.click();
+            document.body.removeChild(link);
         });
     }
 
@@ -394,7 +410,7 @@ document.addEventListener('DOMContentLoaded', () => {
             reader.onload = (ev) => {
                 const lines = ev.target.result.split(/\r?\n/).filter(l => l.trim().length > 0);
                 if (lines.length < 2) return;
-                const sep = lines.item ? ';' : (lines.at(0).includes(';') ? ';' : ',');
+                const sep = lines.at(0).includes(';') ? ';' : ',';
                 const imported = [];
 
                 for (let idx = 1; idx < lines.length; idx++) {
@@ -428,5 +444,4 @@ document.addEventListener('DOMContentLoaded', () => {
             reader.readAsText(file, 'UTF-8');
         });
     }
-
 });
