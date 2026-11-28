@@ -129,30 +129,81 @@
                 </form>
             </section>
 
-            <!-- Colonna Destra: Risultati KPI & Grafico -->
-            <section class="results-section">
-                <!-- Banner Disponibilità & OEE/EOO -->
-                <div class="top-metrics-grid">
-                    <div class="card availability-card">
-                        <div class="avail-info">
-                            <span class="label">Disponibilità Operativa</span>
-                            <h3 id="valDisponibilita">96.1%</h3>
-                        </div>
-                        <div class="progress-bar-bg">
-                            <div class="progress-bar-fill" id="availBar" style="width: 96.1%;"></div>
+                       <section class="results-section">
+                <!-- GRAFICO GRANDE CON 6 FILTRI TEMPORALI -->
+                <div class="card chart-card">
+                    <div class="chart-header">
+                        <h3>Andamento KPI & Percentuali</h3>
+                        <div id="chartModeButtons" style="display:flex; flex-wrap:wrap; gap:6px;">
+                            <button type="button" data-mode="periodo" class="mode-btn active" style="padding:5px 10px; font-size:0.78rem; border-radius:6px; border:1px solid #3b82f6; background:#3b82f6; color:#fff;">Periodo</button>
+                            <button type="button" data-mode="settimana" class="mode-btn" style="padding:5px 10px; font-size:0.78rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Settimana</button>
+                            <button type="button" data-mode="mese" class="mode-btn" style="padding:5px 10px; font-size:0.78rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Mese</button>
+                            <button type="button" data-mode="trimestre" class="mode-btn" style="padding:5px 10px; font-size:0.78rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Trimestre</button>
+                            <button type="button" data-mode="semestre" class="mode-btn" style="padding:5px 10px; font-size:0.78rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Semestre</button>
+                            <button type="button" data-mode="anno" class="mode-btn" style="padding:5px 10px; font-size:0.78rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Anno</button>
                         </div>
                     </div>
+                    <div class="chart-wrapper"></div>
+                </div>
 
-                    <div class="card availability-card oee-card">
-                        <div class="avail-info">
-                            <span class="label">OEE / EOO Globale</span>
-                            <h3 id="valOEE" class="oee-color">90.4%</h3>
+                <!-- Griglia 4 KPI Principali -->
+                <div class="kpi-grid">
+                    <div class="card kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-tag tag-blue">MTBF</span>
+                            <span class="kpi-info" title="Mean Time Between Failures: Tempo medio tra un guasto e il successivo">ⓘ</span>
                         </div>
-                        <div class="progress-bar-bg">
-                            <div class="progress-bar-fill oee-bar-fill" id="oeeBar" style="width: 90.4%;"></div>
+                        <div class="kpi-value" id="valMTBF">175.5 <span>ore</span></div>
+                        <div class="kpi-desc">Tempo medio tra i guasti</div>
+                    </div>
+
+                    <div class="card kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-tag tag-orange">MTTR</span>
+                            <span class="kpi-info" title="Mean Time To Repair: Tempo medio necessario per la sola riparazione tecnica">ⓘ</span>
+                        </div>
+                        <div class="kpi-value" id="valMTTR">3.0 <span>ore</span></div>
+                        <div class="kpi-desc">Tempo medio di riparazione</div>
+                    </div>
+
+                    <div class="card kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-tag tag-green">MTTF</span>
+                            <span class="kpi-info" title="Mean Time To Failure: Tempo medio operativo prima che si verifichi un guasto">ⓘ</span>
+                        </div>
+                        <div class="kpi-value" id="valMTTF">172.5 <span>ore</span></div>
+                        <div class="kpi-desc">Tempo medio al guasto (Uptime)</div>
+                    </div>
+
+                    <div class="card kpi-card">
+                        <div class="kpi-header">
+                            <span class="kpi-tag tag-purple">MDT</span>
+                            <span class="kpi-info" title="Mean Down Time: Tempo medio complessivo di fermo macchina (guasti + attese + preventiva)">ⓘ</span>
+                        </div>
+                        <div class="kpi-value" id="valMDT">2.8 <span>ore</span></div>
+                        <div class="kpi-desc">Tempo medio di fermo totale</div>
+                    </div>
+                </div>
+
+                <!-- Riepilogo Interventi -->
+                <div class="card summary-card">
+                    <h3>Riepilogo Tempi del Periodo</h3>
+                    <div class="summary-stats">
+                        <div class="stat-item">
+                            <span>Interventi Totali</span>
+                            <strong id="totInterventi">10</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span>Ore Uptime Effettivo</span>
+                            <strong id="oreUptime">692.0 h</strong>
+                        </div>
+                        <div class="stat-item">
+                            <span>Incidenza Preventiva</span>
+                            <strong id="incidenzaPrev">35.7%</strong>
                         </div>
                     </div>
                 </div>
+            </section>
 
                 <!-- NUOVO GRAFICO PERCENTUALI & TEMPI -->
                 <div class="card chart-card">
