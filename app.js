@@ -137,9 +137,10 @@ document.addEventListener('DOMContentLoaded', () => {
         return res;
     }
 
-    function updateChart(currentData) {
+       function updateChart(currentData) {
         const wrapper = document.querySelector('.chart-wrapper');
         if (!wrapper) return;
+
         const items = history.slice().reverse();
         items.push({
             periodo: currentData.periodo + ' (Attuale)',
@@ -147,25 +148,70 @@ document.addEventListener('DOMContentLoaded', () => {
             oee: currentData.oee
         });
 
-        let html = '<div style="display:flex;align-items:flex-end;gap:16px;height:185px;padding:24px 8px 4px;overflow-x:auto;border-bottom:1px solid #334155;">';
-        items.forEach(item => {
+        const rowH = 54;
+        const topPad = 26;
+        const botPad = 24;
+        const leftPad = 135;
+        const rightPad = 45;
+        const plotW = 480;
+        const svgW = leftPad + plotW + rightPad;
+        const svgH = topPad + items.length * rowH + botPad;
+
+        let svg = '<svg viewBox="0 0 ' + svgW + ' ' + svgH + '" style="width:100%;height:auto;display:block;overflow:visible;">';
+
+        // Griglia verticale da 0 a 100
+        [0, 25, 50, 75, 100].forEach(val => {
+            const x = leftPad + (val / 100) * plotW;
+            svg += '<line x1="' + x + '" y1="' + (topPad - 8) + '" x2="' + x + '" y2="' + (svgH - botPad) + '" stroke="#334155" stroke-dasharray="' + (val === 0 || val === 100 ? '0' : '3,3') + '" stroke-width="1"/>';
+            svg += '<text x="' + x + '" y="' + (topPad - 13) + '" fill="#94a3b8" font-size="11" text-anchor="middle">' + val + '%</text>';
+            svg += '<text x="' + x + '" y="' + (svgH - 6) + '" fill="#94a3b8" font-size="11" text-anchor="middle">' + val + '%</text>';
+        });
+
+        let ptsDisp = [];
+        let ptsOee = [];
+
+        items.forEach((item, idx) => {
+            const y = topPad + idx * rowH + rowH / 2;
             const d = Math.min(100, Math.max(0, parseFloat(item.disponibilita) || 0));
             const o = Math.min(100, Math.max(0, parseFloat(item.oee) || 0));
-            html += '<div style="flex:1;min-width:95px;display:flex;flex-direction:column;align-items:center;height:100%;">' +
-                '<div style="flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:8px;">' +
-                    '<div style="width:24px;height:' + d + '%;background:#10b981;border-radius:5px 5px 0 0;position:relative;">' +
-                        '<span style="position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:10px;color:#34d399;font-weight:700;">' + d + '%</span>' +
-                    '</div>' +
-                    '<div style="width:24px;height:' + o + '%;background:#38bdf8;border-radius:5px 5px 0 0;position:relative;">' +
-                        '<span style="position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:10px;color:#38bdf8;font-weight:700;">' + o + '%</span>' +
-                    '</div>' +
-                '</div>' +
-                '<div style="font-size:11px;color:#cbd5e1;margin-top:6px;white-space:nowrap;">' + item.periodo + '</div>' +
-            '</div>';
+            const xd = leftPad + (d / 100) * plotW;
+            const xo = leftPad + (o / 100) * plotW;
+
+            ptsDisp.push(xd.toFixed(1) + ',' + y.toFixed(1));
+            ptsOee.push(xo.toFixed(1) + ',' + y.toFixed(1));
+
+            // Linea guida orizzontale ed etichetta periodo a sinistra
+            svg += '<line x1="' + leftPad + '" y1="' + y + '" x2="' + (leftPad + plotW) + '" y2="' + y + '" stroke="rgba(51,65,85,0.4)" stroke-width="1"/>';
+            const label = item.periodo.length > 19 ? item.periodo.slice(0, 18) + '…' : item.periodo;
+            svg += '<text x="' + (leftPad - 10) + '" y="' + (y + 4) + '" fill="#e2e8f0" font-size="11.5" font-weight="500" text-anchor="end">' + label + '</text>';
         });
-        html += '</div><div style="display:flex;justify-content:center;gap:18px;margin-top:8px;font-size:12px;color:#cbd5e1;"><span><b style="color:#10b981;">■</b> Disponibilità</span><span><b style="color:#38bdf8;">■</b> OEE / EOO</span></div>';
+
+        // Linee che uniscono i periodi (andamento orizzontale/verticale)
+        if (ptsDisp.length > 1) {
+            svg += '<polyline fill="none" stroke="#10b981" stroke-width="2.5" points="' + ptsDisp.join(' ') + '"/>';
+            svg += '<polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="' + ptsOee.join(' ') + '"/>';
+        }
+
+        // Punti e valori numerici
+        items.forEach((item, idx) => {
+            const y = topPad + idx * rowH + rowH / 2;
+            const d = Math.min(100, Math.max(0, parseFloat(item.disponibilita) || 0));
+            const o = Math.min(100, Math.max(0, parseFloat(item.oee) || 0));
+            const xd = leftPad + (d / 100) * plotW;
+            const xo = leftPad + (o / 100) * plotW;
+
+            svg += '<circle cx="' + xd + '" cy="' + y + '" r="5" fill="#10b981" stroke="#0f172a" stroke-width="1.5"/>';
+            svg += '<text x="' + (xd + 8) + '" y="' + (y - 6) + '" fill="#34d399" font-size="11" font-weight="700">' + d + '%</text>';
+
+            svg += '<circle cx="' + xo + '" cy="' + y + '" r="5" fill="#38bdf8" stroke="#0f172a" stroke-width="1.5"/>';
+            svg += '<text x="' + (xo + 8) + '" y="' + (y + 14) + '" fill="#38bdf8" font-size="11" font-weight="700">' + o + '%</text>';
+        });
+
+        svg += '</svg>';
+        svg += '<div style="display:flex;justify-content:center;gap:20px;margin-top:10px;font-size:12px;color:#cbd5e1;"><span><b style="color:#10b981;">●―</b> Disponibilità (%)</span><span><b style="color:#38bdf8;">●―</b> OEE / EOO (%)</span></div>';
+
         wrapper.style.height = 'auto';
-        wrapper.innerHTML = html;
+        wrapper.innerHTML = svg;
     }
 
     function renderHistory() {
