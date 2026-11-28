@@ -78,6 +78,28 @@ document.addEventListener('DOMContentLoaded', () => {
             calculateKPIs();
         });
     });
+
+
+
+    const chartDateFrom = document.getElementById('chartDateFrom');
+    const chartDateTo = document.getElementById('chartDateTo');
+    const btnResetChartDates = document.getElementById('btnResetChartDates');
+
+    if (chartDateFrom) chartDateFrom.addEventListener('change', () => calculateKPIs());
+    if (chartDateTo) chartDateTo.addEventListener('change', () => calculateKPIs());
+    if (btnResetChartDates) {
+        btnResetChartDates.addEventListener('click', () => {
+            if (chartDateFrom) chartDateFrom.value = '';
+            if (chartDateTo) chartDateTo.value = '';
+            calculateKPIs();
+        });
+    }
+
+
+
+
+
+    
     form.querySelectorAll('input').forEach(inp => inp.addEventListener('input', calculateKPIs));
 
     form.addEventListener('submit', (e) => {
@@ -243,8 +265,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const wrapper = document.querySelector('.chart-wrapper');
         if (!wrapper) return;
 
-        const rawItems = history.slice().reverse();
+               let rawItems = history.slice().reverse();
         rawItems.push(currentData);
+
+        const fromDate = document.getElementById('chartDateFrom')?.value;
+        const toDate = document.getElementById('chartDateTo')?.value;
+
+        if (fromDate || toDate) {
+            rawItems = rawItems.filter(item => {
+                if (!item.isoDate) return true;
+                if (fromDate && item.isoDate < fromDate) return false;
+                if (toDate && item.isoDate > toDate) return false;
+                return true;
+            });
+        }
+
         const items = groupItems(rawItems, currentChartMode);
 
         const W = 660, H = 310, padL = 46, padR = 52, padT = 22, padB = 64;
