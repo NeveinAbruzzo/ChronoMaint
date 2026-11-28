@@ -136,9 +136,10 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('oreUptime').textContent = uptime.toFixed(1) + ' h';
         document.getElementById('incidenzaPrev').textContent = incPrev.toFixed(1) + '%';
 
-        const res = {
+               const res = {
             periodo: periodo,
             intervallo: intervallo,
+            isoDate: dataInizio.value,
             numGuasti: numGuasti,
             numPreventive: numPreventive,
             mtbf: mtbf.toFixed(1),
@@ -152,22 +153,99 @@ document.addEventListener('DOMContentLoaded', () => {
         return res;
     }
 
+    function getGroupKeyAndLabel(item, mode) {
+        let y = new Date().getFullYear();
+        let m = new Date().getMonth() + 1;
+
+        if (item.isoDate && item.isoDate.includes('-')) {
+            const p = item.isoDate.split('-');
+            y = parseInt(p.shift(), 10);
+            m = parseInt(p.shift(), 10);
+        } else if (item.intervallo && item.intervallo.includes('/')) {
+            const firstPart = item.intervallo.split('→').shift().trim();
+            const p = firstPart.split('/');
+            p.shift();
+            m = parseInt(p.shift(), 10) || m;
+            y = parseInt(p.shift(), 10) || y;
+        }
+
+        if (mode === 'mese') {
+            const nome = new Date(y, m - 1, 1).toLocaleDateString('it-IT', { month: 'short', year: 'numeric' });
+            return { key: y + '-' + String(m).padStart(2, '0'), label: nome.charAt(0).toUpperCase() + nome.slice(1) };
+        }
+        if (mode === 'trimestre') {
+            const q = Math.ceil(m / 3);
+            return { key: y + '-T' + q, label: q + '° Trim ' + y };
+        }
+        if (mode === 'semestre') {
+            const s = m <= 6 ? 1 : 2;
+            return { key: y + '-S' + s, label: s + '° Sem ' + y };
+        }
+        if (mode === 'anno') {
+            return { key: String(y), label: 'Anno ' + y };
+        }
+        return { key: '', label: item.periodo };
+    }
+
+    function groupItems(rawItems, mode) {
+        if (mode === 'periodo') return rawItems;
+        const map = {};
+        const order = [];
+
+        rawItems.forEach(item => {
+            const info = getGroupKeyAndLabel(item, mode);
+            if (!map[info.key]) {
+                map[info.key] = { periodo: info.label, count: 0, disponibilita: 0, oee: 0, mtbf: 0, mttf: 0, mttr: 0, mdt: 0 };
+                order.push(info.key);
+            }
+            const g = map[info.key];
+            g.count += 1;
+            g.disponibilita += parseFloat(item.disponibilita) || 0;
+            g.oee += parseFloat(item.oee) || 0;
+            g.mtbf += parseFloat(item.mtbf) || 0;
+            g.mttf += parseFloat(item.mttf) || 0;
+            g.mttr += parseFloat(item.mttr) || 0;
+            g.mdt += parseFloat(item.mdt) || 0;
+        });
+
+        return order.map(k => {
+            const g = map[k];
+            return {
+                periodo: g.periodo,
+                disponibilita: (g.disponibilita / g.count).toFixed(1),
+                oee: (g.oee / g.count).toFixed(1),
+                mtbf: (g.mtbf / g.count).toFixed(1),
+                mttf: (g.mttf / g.count).toFixed(1),
+                mttr: (g.mttr / g.count).toFixed(1),
+                mdt: (g.mdt / g.count).toFixed(1)
+            };
+        });
+    }
 
     function updateChart(currentData) {
         const wrapper = document.querySelector('.chart-wrapper');
         if (!wrapper) return;
 
-        const items = history.slice().reverse();
-        items.push({
-            periodo: currentData.periodo,
-            disponibilita: currentData.disponibilita,
-            oee: currentData.oee,
-            mtbf: currentData.mtbf,
-            mttf: currentData.mttf,
-            mttr: currentData.mttr,
-            mdt: currentData.mdt
-        });
+        const chartHeader = document.querySelector('.chart-header');
+        let groupSelect = document.getElementById('chartGroupSelect');
+        if (chartHeader && !groupSelect) {
+            groupSelect = document.createElement('select');
+            groupSelect.id = 'chartGroupSelect';
+            groupSelect.style.cssText = 'width:auto;padding:6px 12px;font-size:0.82rem;background:#0f172a;color:#f8fafc;border:1px solid #3b82f6;border-radius:8px;cursor:pointer;';
+            groupSelect.innerHTML =
+                '<option value="periodo">Vista: Singolo Periodo</option>' +
+                '<option value="mese">Vista: Per Mese</option>' +
+                '<option value="trimestre">Vista: Per Trimestre</option>' +
+                '<option value="semestre">Vista: Per Semestre</option>' +
+                '<option value="anno">Vista: Per Anno</option>';
+            chartHeader.appendChild(groupSelect);
+            groupSelect.addEventListener('change', () => calculateKPIs());
+        }
 
+        const mode = groupSelect ? groupSelect.value : 'periodo';
+        const rawItems = history.slice().reverse();
+        rawItems.push(currentData);
+        const items = groupItems(rawItems, mode);
         const W = 660;
         const H = 310;
         const padL = 46;
@@ -178,7 +256,6 @@ document.addEventListener('DOMContentLoaded', () => {
         const plotH = H - padT - padB;
         const targetVal = 85;
 
-        // Calcola il massimo delle ore per l'asse destro
         let maxHours = 10;
         items.forEach(item => {
             const vals = [parseFloat(item.mtbf) || 0, parseFloat(item.mttf) || 0, parseFloat(item.mttr) || 0, parseFloat(item.mdt) || 0];
@@ -197,7 +274,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;overflow:visible;">';
 
-        // Griglia orizzontale, scala sinistra (%) e scala destra (Ore)
         for (let step = 0; step <= 4; step++) {
             const pct = step * 25;
             const hrs = Math.round((step / 4) * maxHours);
@@ -207,19 +283,16 @@ document.addEventListener('DOMContentLoaded', () => {
             svg += '<text x="' + (W - padR + 8) + '" y="' + (y + 4) + '" fill="#94a3b8" font-size="10.5" text-anchor="start">' + hrs + 'h</text>';
         }
 
-        // Assi principali (sinistro, inferiore, destro)
         svg += '<line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (padT + plotH) + '" stroke="#64748b" stroke-width="1.5"/>';
         svg += '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="#64748b" stroke-width="1.5"/>';
         svg += '<line x1="' + (W - padR) + '" y1="' + padT + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="#64748b" stroke-width="1.5"/>';
 
-        // Linea tratteggiata Target 85%
         const yTarget = padT + plotH - (targetVal / 100) * plotH;
         svg += '<line x1="' + padL + '" y1="' + yTarget + '" x2="' + (W - padR) + '" y2="' + yTarget + '" stroke="#f8fafc" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.75"/>';
         svg += '<text x="' + (padL + 6) + '" y="' + (yTarget - 5) + '" fill="#cbd5e1" font-size="10" font-weight="600">Target ' + targetVal + '%</text>';
 
         const count = items.length;
 
-        // Griglia verticale ed etichette periodi in basso
         items.forEach((item, idx) => {
             const x = count === 1 ? padL + plotW / 2 : padL + (idx / (count - 1)) * plotW;
             svg += '<line x1="' + x + '" y1="' + padT + '" x2="' + x + '" y2="' + (padT + plotH) + '" stroke="rgba(51,65,85,0.45)" stroke-width="1"/>';
@@ -227,7 +300,6 @@ document.addEventListener('DOMContentLoaded', () => {
             svg += '<text x="' + x + '" y="' + (padT + plotH + 14) + '" fill="#cbd5e1" font-size="10.5" text-anchor="end" transform="rotate(-25 ' + x + ' ' + (padT + plotH + 14) + ')">' + lbl + '</text>';
         });
 
-        // Disegna le 6 linee e i rispettivi punti
         seriesList.forEach(s => {
             let pts = '';
             let dots = '';
@@ -252,7 +324,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
         svg += '</svg>';
 
-        // Legenda interattiva con checkbox per accendere/spegnere le linee
         let legend = '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:8px;font-size:11.5px;color:#e2e8f0;">';
         seriesList.forEach(s => {
             legend += '<label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;margin:0;">' +
@@ -272,12 +343,6 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     }
-
-
-
-
-
-    
 
     function renderHistory() {
         const tbody = document.getElementById('historyTableBody');
