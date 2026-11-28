@@ -127,17 +127,42 @@
             <!-- Colonna Centrale: Grafico & KPI -->
             <section class="results-section">
                 <div class="card chart-card">
-                    <div class="chart-header">
-                        <h3>Andamento KPI & Percentuali</h3>
-                        <div id="chartModeButtons" style="display:flex; flex-wrap:wrap; gap:5px;">
-                            <button type="button" data-mode="periodo" class="mode-btn active" style="padding:5px 9px; font-size:0.75rem; border-radius:6px; border:1px solid #3b82f6; background:#3b82f6; color:#fff;">Periodo</button>
-                            <button type="button" data-mode="settimana" class="mode-btn" style="padding:5px 9px; font-size:0.75rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Settimana</button>
-                            <button type="button" data-mode="mese" class="mode-btn" style="padding:5px 9px; font-size:0.75rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Mese</button>
-                            <button type="button" data-mode="trimestre" class="mode-btn" style="padding:5px 9px; font-size:0.75rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Trimestre</button>
-                            <button type="button" data-mode="semestre" class="mode-btn" style="padding:5px 9px; font-size:0.75rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Semestre</button>
-                            <button type="button" data-mode="anno" class="mode-btn" style="padding:5px 9px; font-size:0.75rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Anno</button>
-                        </div>
-                    </div>
+
+<div class="chart-header" style="flex-direction: column; align-items: stretch; gap: 10px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+        <h3>Andamento KPI & Percentuali</h3>
+        <div id="chartModeButtons" style="display:flex; flex-wrap:wrap; gap:5px;">
+            <button type="button" data-mode="periodo" class="mode-btn active" style="padding:5px 9px; font-size:0.75rem; border-radius:6px; border:1px solid #3b82f6; background:#3b82f6; color:#fff;">Periodo</button>
+            <button type="button" data-mode="settimana" class="mode-btn" style="padding:5px 9px; font-size:0.75rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Settimana</button>
+            <button type="button" data-mode="mese" class="mode-btn" style="padding:5px 9px; font-size:0.75rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Mese</button>
+            <button type="button" data-mode="trimestre" class="mode-btn" style="padding:5px 9px; font-size:0.75rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Trimestre</button>
+            <button type="button" data-mode="semestre" class="mode-btn" style="padding:5px 9px; font-size:0.75rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Semestre</button>
+            <button type="button" data-mode="anno" class="mode-btn" style="padding:5px 9px; font-size:0.75rem; border-radius:6px; border:1px solid #334155; background:#0f172a; color:#94a3b8;">Anno</button>
+        </div>
+    </div>
+
+    <!-- Filtro intervallo date personalizzato per il grafico -->
+    <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap; background: #0f172a; padding: 6px 10px; border-radius: 8px; border: 1px solid #1e293b;">
+        <span style="font-size: 0.75rem; color: #94a3b8;">Filtra grafico:</span>
+        <label style="font-size: 0.75rem; color: #cbd5e1; display: flex; align-items: center; gap: 4px;">
+            Dal
+            <input type="date" id="chartDateFrom" style="padding: 3px 6px; font-size: 0.75rem; background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 5px;">
+        </label>
+        <label style="font-size: 0.75rem; color: #cbd5e1; display: flex; align-items: center; gap: 4px;">
+            Al
+            <input type="date" id="chartDateTo" style="padding: 3px 6px; font-size: 0.75rem; background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 5px;">
+        </label>
+        <button type="button" id="btnResetChartDates" title="Mostra tutto lo storico" style="padding: 3px 8px; font-size: 0.72rem; background: transparent; color: #38bdf8; border: 1px solid #38bdf8; border-radius: 5px; cursor: pointer; margin-left: auto;">
+            Tutto
+        </button>
+    </div>
+</div>
+
+
+
+
+                    
+                    
                     <div class="chart-wrapper"></div>
                 </div>
 
