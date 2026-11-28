@@ -8,7 +8,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const oreTurno = document.getElementById('oreTurno');
     const daysCountBadge = document.getElementById('daysCountBadge');
 
-    let history = JSON.parse(localStorage.getItem('chronomaint_v4')) || [];
+    let history = JSON.parse(localStorage.getItem('chronomaint_v5')) || [];
 
     function formatDateIT(iso) {
         if (!iso) return '';
@@ -17,6 +17,26 @@ document.addEventListener('DOMContentLoaded', () => {
         const m = p.shift();
         const d = p.shift();
         return d + '/' + m + '/' + y;
+    }
+
+    function applyMonthSelection(ymStr) {
+        if (!ymStr) return;
+        const parts = ymStr.split('-');
+        const y = Number(parts.shift());
+        const m = Number(parts.shift());
+        const last = new Date(y, m, 0).getDate();
+        dataInizio.value = y + '-' + String(m).padStart(2, '0') + '-01';
+        dataFine.value = y + '-' + String(m).padStart(2, '0') + '-' + String(last).padStart(2, '0');
+        const nome = new Date(y, m - 1, 1).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+        document.getElementById('periodo').value = nome.charAt(0).toUpperCase() + nome.slice(1);
+        updatePeriodHours();
+    }
+
+    function setToTodayMonth() {
+        const now = new Date();
+        const ym = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0');
+        selectMese.value = ym;
+        applyMonthSelection(ym);
     }
 
     function updatePeriodHours() {
@@ -33,16 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     selectMese.addEventListener('change', () => {
-        if (!selectMese.value) return;
-        const parts = selectMese.value.split('-');
-        const y = Number(parts.shift());
-        const m = Number(parts.shift());
-        const last = new Date(y, m, 0).getDate();
-        dataInizio.value = y + '-' + String(m).padStart(2, '0') + '-01';
-        dataFine.value = y + '-' + String(m).padStart(2, '0') + '-' + String(last).padStart(2, '0');
-        const nome = new Date(y, m - 1, 1).toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
-        document.getElementById('periodo').value = nome.charAt(0).toUpperCase() + nome.slice(1);
-        updatePeriodHours();
+        applyMonthSelection(selectMese.value);
     });
 
     [dataInizio, dataFine, oreTurno].forEach(el => {
@@ -60,22 +71,26 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         const data = calculateKPIs();
         history.unshift(data);
-        localStorage.setItem('chronomaint_v4', JSON.stringify(history));
+        localStorage.setItem('chronomaint_v5', JSON.stringify(history));
         renderHistory();
         updateChart(data);
     });
 
     btnReset.addEventListener('click', () => {
-        form.reset();
-        selectMese.value = '2026-11';
-        dataInizio.value = '2026-11-01';
-        dataFine.value = '2026-11-30';
-        updatePeriodHours();
+        setToTodayMonth();
+        document.getElementById('numGuasti').value = 0;
+        document.getElementById('oreRiparazione').value = 0;
+        document.getElementById('oreFermoGuasto').value = 0;
+        document.getElementById('numPreventive').value = 0;
+        document.getElementById('orePreventiva').value = 0;
+        document.getElementById('prestazione').value = 100;
+        document.getElementById('qualita').value = 100;
+        calculateKPIs();
     });
 
     btnClearHistory.addEventListener('click', () => {
         history = [];
-        localStorage.removeItem('chronomaint_v4');
+        localStorage.removeItem('chronomaint_v5');
         renderHistory();
         updateChart(calculateKPIs());
     });
@@ -136,8 +151,7 @@ document.addEventListener('DOMContentLoaded', () => {
         updateChart(res);
         return res;
     }
-
-       function updateChart(currentData) {
+    function updateChart(currentData) {
         const wrapper = document.querySelector('.chart-wrapper');
         if (!wrapper) return;
 
@@ -151,24 +165,23 @@ document.addEventListener('DOMContentLoaded', () => {
         const rowH = 54;
         const topPad = 26;
         const botPad = 24;
-        const leftPad = 135;
+        const leftPad = 140;
         const rightPad = 45;
-        const plotW = 480;
+        const plotW = 470;
         const svgW = leftPad + plotW + rightPad;
         const svgH = topPad + items.length * rowH + botPad;
 
         let svg = '<svg viewBox="0 0 ' + svgW + ' ' + svgH + '" style="width:100%;height:auto;display:block;overflow:visible;">';
 
-        // Griglia verticale da 0 a 100
-        [0, 25, 50, 75, 100].forEach(val => {
+        for (let val = 0; val <= 100; val += 25) {
             const x = leftPad + (val / 100) * plotW;
             svg += '<line x1="' + x + '" y1="' + (topPad - 8) + '" x2="' + x + '" y2="' + (svgH - botPad) + '" stroke="#334155" stroke-dasharray="' + (val === 0 || val === 100 ? '0' : '3,3') + '" stroke-width="1"/>';
             svg += '<text x="' + x + '" y="' + (topPad - 13) + '" fill="#94a3b8" font-size="11" text-anchor="middle">' + val + '%</text>';
             svg += '<text x="' + x + '" y="' + (svgH - 6) + '" fill="#94a3b8" font-size="11" text-anchor="middle">' + val + '%</text>';
-        });
+        }
 
-        let ptsDisp = [];
-        let ptsOee = [];
+        let ptsDisp = '';
+        let ptsOee = '';
 
         items.forEach((item, idx) => {
             const y = topPad + idx * rowH + rowH / 2;
@@ -177,22 +190,19 @@ document.addEventListener('DOMContentLoaded', () => {
             const xd = leftPad + (d / 100) * plotW;
             const xo = leftPad + (o / 100) * plotW;
 
-            ptsDisp.push(xd.toFixed(1) + ',' + y.toFixed(1));
-            ptsOee.push(xo.toFixed(1) + ',' + y.toFixed(1));
+            ptsDisp += (idx > 0 ? ' ' : '') + xd.toFixed(1) + ',' + y.toFixed(1);
+            ptsOee += (idx > 0 ? ' ' : '') + xo.toFixed(1) + ',' + y.toFixed(1);
 
-            // Linea guida orizzontale ed etichetta periodo a sinistra
             svg += '<line x1="' + leftPad + '" y1="' + y + '" x2="' + (leftPad + plotW) + '" y2="' + y + '" stroke="rgba(51,65,85,0.4)" stroke-width="1"/>';
-            const label = item.periodo.length > 19 ? item.periodo.slice(0, 18) + '…' : item.periodo;
+            const label = item.periodo.length > 20 ? item.periodo.slice(0, 19) + '…' : item.periodo;
             svg += '<text x="' + (leftPad - 10) + '" y="' + (y + 4) + '" fill="#e2e8f0" font-size="11.5" font-weight="500" text-anchor="end">' + label + '</text>';
         });
 
-        // Linee che uniscono i periodi (andamento orizzontale/verticale)
-        if (ptsDisp.length > 1) {
-            svg += '<polyline fill="none" stroke="#10b981" stroke-width="2.5" points="' + ptsDisp.join(' ') + '"/>';
-            svg += '<polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="' + ptsOee.join(' ') + '"/>';
+        if (items.length > 1) {
+            svg += '<polyline fill="none" stroke="#10b981" stroke-width="2.5" points="' + ptsDisp + '"/>';
+            svg += '<polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="' + ptsOee + '"/>';
         }
 
-        // Punti e valori numerici
         items.forEach((item, idx) => {
             const y = topPad + idx * rowH + rowH / 2;
             const d = Math.min(100, Math.max(0, parseFloat(item.disponibilita) || 0));
@@ -231,6 +241,7 @@ document.addEventListener('DOMContentLoaded', () => {
         ).join('');
     }
 
+    setToTodayMonth();
     renderHistory();
     calculateKPIs();
 });
