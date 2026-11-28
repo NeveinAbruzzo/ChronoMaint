@@ -28,7 +28,7 @@ body {
 }
 
 .app-container {
-    max-width: 1200px;
+    max-width: 1240px;
     margin: 0 auto;
 }
 
@@ -37,7 +37,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 24px;
+    margin-bottom: 20px;
     padding-bottom: 16px;
     border-bottom: 1px solid var(--border-color);
 }
@@ -65,23 +65,67 @@ body {
 }
 
 .period-badge {
-    background: var(--bg-card);
-    border: 1px solid var(--border-color);
-    padding: 6px 14px;
+    background: rgba(59, 130, 246, 0.15);
+    border: 1px solid var(--accent-blue);
+    padding: 6px 16px;
     border-radius: 20px;
     font-size: 0.85rem;
-    color: var(--text-secondary);
+    font-weight: 600;
+    color: #60a5fa;
+}
+
+/* Finestra Periodo in Alto */
+.period-window {
+    margin-bottom: 24px;
+    border-left: 4px solid var(--accent-blue);
+}
+
+.period-window-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.days-pill {
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    padding: 6px 14px;
+    border-radius: 99px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.period-controls {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+@media (max-width: 850px) {
+    .period-controls {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .period-controls {
+        grid-template-columns: 1fr;
+    }
 }
 
 /* Grid Principale */
 .dashboard-grid {
     display: grid;
-    grid-template-columns: 1fr 1.1fr;
+    grid-template-columns: 1fr 1.2fr;
     gap: 24px;
     margin-bottom: 24px;
 }
 
-@media (max-width: 900px) {
+@media (max-width: 950px) {
     .dashboard-grid {
         grid-template-columns: 1fr;
     }
@@ -91,19 +135,19 @@ body {
     background-color: var(--bg-card);
     border: 1px solid var(--border-color);
     border-radius: 12px;
-    padding: 24px;
+    padding: 22px;
     box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2);
 }
 
 h2 {
-    font-size: 1.2rem;
+    font-size: 1.15rem;
     margin-bottom: 4px;
 }
 
 .subtitle {
     font-size: 0.85rem;
     color: var(--text-secondary);
-    margin-bottom: 20px;
+    margin-bottom: 16px;
 }
 
 /* Form e Input */
@@ -120,28 +164,31 @@ h2 {
 }
 
 .form-group {
-    margin-bottom: 14px;
+    margin-bottom: 12px;
 }
 
 label {
     display: block;
-    font-size: 0.85rem;
+    font-size: 0.82rem;
     font-weight: 500;
     margin-bottom: 6px;
+    color: #cbd5e1;
 }
 
-input {
+input, select {
     width: 100%;
     padding: 10px 12px;
     background-color: var(--bg-input);
     border: 1px solid var(--border-color);
     border-radius: 8px;
     color: var(--text-primary);
-    font-size: 0.95rem;
+    font-size: 0.92rem;
+    font-family: inherit;
     transition: border-color 0.2s;
+    color-scheme: dark;
 }
 
-input:focus {
+input:focus, select:focus {
     outline: none;
     border-color: var(--accent-blue);
 }
@@ -184,7 +231,7 @@ small {
 .actions {
     display: flex;
     gap: 12px;
-    margin-top: 20px;
+    margin-top: 18px;
 }
 
 button {
@@ -223,7 +270,7 @@ button {
 .results-section {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 18px;
 }
 
 .top-metrics-grid {
@@ -239,14 +286,14 @@ button {
 }
 
 .availability-card {
-    padding: 20px;
+    padding: 18px;
 }
 
 .availability-card .avail-info {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
 }
 
 .availability-card .label {
@@ -282,6 +329,35 @@ button {
     background: linear-gradient(90deg, #6366f1, #38bdf8);
 }
 
+/* Grafico */
+.chart-card {
+    padding: 18px;
+}
+
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.chart-header h3 {
+    font-size: 0.95rem;
+}
+
+.chart-sub {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+}
+
+.chart-wrapper {
+    position: relative;
+    height: 210px;
+    width: 100%;
+}
+
 /* KPI Cards */
 .kpi-grid {
     display: grid;
@@ -290,14 +366,14 @@ button {
 }
 
 .kpi-card {
-    padding: 20px;
+    padding: 18px;
 }
 
 .kpi-header {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
 }
 
 .kpi-tag {
@@ -319,7 +395,7 @@ button {
 }
 
 .kpi-value {
-    font-size: 1.9rem;
+    font-size: 1.8rem;
     font-weight: 700;
     margin-bottom: 4px;
 }
@@ -337,8 +413,8 @@ button {
 
 /* Riepilogo */
 .summary-card h3 {
-    font-size: 1rem;
-    margin-bottom: 16px;
+    font-size: 0.95rem;
+    margin-bottom: 14px;
 }
 
 .summary-stats {
@@ -362,7 +438,7 @@ button {
 }
 
 .stat-item strong {
-    font-size: 1.1rem;
+    font-size: 1.05rem;
 }
 
 /* Storico */
@@ -389,17 +465,17 @@ table {
     width: 100%;
     border-collapse: collapse;
     text-align: left;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
 }
 
 th, td {
-    padding: 12px 16px;
+    padding: 12px 14px;
     border-bottom: 1px solid var(--border-color);
 }
 
 th {
     color: var(--text-secondary);
     font-weight: 600;
-    font-size: 0.8rem;
+    font-size: 0.78rem;
     text-transform: uppercase;
 }
