@@ -1,6 +1,25 @@
 document.addEventListener('DOMContentLoaded', () => {
 
-       
+           // Apertura e chiusura schermata Flowchart
+    const btnFlowchart = document.getElementById('btnFlowchart');
+    const flowchartModal = document.getElementById('flowchartModal');
+    const btnCloseFlowchart = document.getElementById('btnCloseFlowchart');
+
+    if (btnFlowchart && flowchartModal && btnCloseFlowchart) {
+        btnFlowchart.addEventListener('click', () => {
+            flowchartModal.style.display = 'flex';
+        });
+        btnCloseFlowchart.addEventListener('click', () => {
+            flowchartModal.style.display = 'none';
+        });
+        // Permette di chiudere anche premendo il tasto ESC sulla tastiera
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && flowchartModal.style.display === 'flex') {
+                flowchartModal.style.display = 'none';
+            }
+        });
+    }
+
     const form = document.getElementById('kpiForm');
     const btnReset = document.getElementById('btnReset');
     const btnClearHistory = document.getElementById('btnClearHistory');
