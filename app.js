@@ -343,8 +343,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 
                 // Mostra i numeri solo per Disp %, MTBF e MTTR (e sull'ultimo punto per tutte)
                 if (showText) {
-                    dots += '<text x="' + x.toFixed(1) + '" y="' + (y + yOffset).toFixed(1) + '" fill="' + s.color + '" font-size="9.5" font-weight="700" text-anchor="middle">' + raw + s.unit + '</text>';
-                }
+    dots += '<text x="' + x.toFixed(1) + '" y="' + (y + yOffset).toFixed(1) + '" fill="' + s.color + '" font-size="9.5" font-weight="700" text-anchor="middle">' + raw + s.unit + '</text>';
+}
+
             });
             svg += '<g class="chart-series-' + s.key + '">';
             if (count > 1) svg += '<polyline fill="none" stroke="' + s.color + '" stroke-width="2.2" points="' + pts + '"/>';
