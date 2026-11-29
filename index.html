@@ -20,6 +20,10 @@
                 <button type="button" id="btnPresentation" style="padding: 6px 12px; font-size: 0.8rem; background: #334155; color: #f8fafc; border: 1px solid #475569; border-radius: 99px;">
                     🖥️ Vista Presentazione
                 </button>
+                <button type="button" id="btnFlowchart" style="padding: 6px 12px; font-size: 0.8rem; background: #0f766e; color: #f8fafc; border: 1px solid #14b8a6; border-radius: 99px; cursor: pointer;">
+    🔀 Flowchart
+</button>
+
             </div>
         </header>
 
@@ -243,6 +247,86 @@
             </section>
         </main>
 
+    </div>
+    <!-- Schermata a tutto schermo per il Flowchart Operativo -->
+    <div id="flowchartModal" class="flow-modal" style="display: none;">
+        <div class="flow-modal-header">
+            <div>
+                <h2 style="margin:0; font-size:1.2rem; color:#f8fafc;">🔀 Flusso Operativo Gestione Guasti & Continuità Value Stream</h2>
+                <p style="margin:2px 0 0 0; font-size:0.8rem; color:#94a3b8;">Standard decisionale per riduzione MDT, gestione ricambi strategici, backup e ditte esterne</p>
+            </div>
+            <button type="button" id="btnCloseFlowchart" style="padding: 8px 16px; font-size: 0.85rem; background: #ef4444; color: #fff; border: none; border-radius: 8px; font-weight: 700; cursor: pointer;">
+                ✖ Chiudi
+            </button>
+        </div>
+
+        <div class="flow-canvas">
+            <!-- Step 1 -->
+            <div class="flow-node node-alert">🚨 <strong>1. SEGNALAZIONE GUASTO IN LINEA</strong><br><small>Messa in sicurezza (LOTO) & Verifica priorità Collo di Bottiglia VSM</small></div>
+            <div class="flow-arrow">⬇</div>
+
+            <!-- Step 2 -->
+            <div class="flow-node node-blue">🔍 <strong>2. DIAGNOSI ELETTRONICA & BACKUP</strong><br><small>Analisi allarmi PLC/CNC e ripristino immediato Backup se necessario</small></div>
+            <div class="flow-arrow">⬇</div>
+
+            <!-- Bivio 1: Ricambio -->
+            <div class="flow-decision">⚙️ Serve un componente / ricambio?</div>
+            
+            <div class="flow-branches">
+                <!-- Ramo NO -->
+                <div class="flow-branch">
+                    <div class="branch-tag tag-no">NO (Ripristino diretto)</div>
+                    <div class="flow-arrow">⬇</div>
+                    <div class="flow-node node-green">⚡ <strong>Taratura / Cablaggio / Reset</strong><br><small>Nessuna attesa magazzino (MTTR = MDT)</small></div>
+                </div>
+
+                <!-- Ramo SÌ -->
+                <div class="flow-branch">
+                    <div class="branch-tag tag-yes">SÌ (Controllo Magazzino)</div>
+                    <div class="flow-arrow">⬇</div>
+                    <div class="flow-decision">📦 Ricambio Strategico già in scorta?</div>
+                    
+                    <div class="flow-branches-sub">
+                        <div class="flow-branch">
+                            <div class="branch-tag tag-no">SÌ (Pronto)</div>
+                            <div class="flow-arrow">⬇</div>
+                            <div class="flow-node node-green">✅ <strong>Prelievo Immediato</strong><br><small>Zero attese logistiche</small></div>
+                        </div>
+                        <div class="flow-branch">
+                            <div class="branch-tag tag-warn">NO (Mancante)</div>
+                            <div class="flow-arrow">⬇</div>
+                            <div class="flow-node node-orange">🛒 <strong>Ordine Urgente Acquisti</strong><br><small>+ Soluzione temporanea / By-pass</small></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flow-arrow">⬇</div>
+
+            <!-- Bivio 2: Competenza interna vs Ditta Esterna -->
+            <div class="flow-decision">👷 Guasto risolvibile dalla squadra interna?</div>
+
+            <div class="flow-branches">
+                <div class="flow-branch">
+                    <div class="branch-tag tag-no">SÌ (Team Interno)</div>
+                    <div class="flow-arrow">⬇</div>
+                    <div class="flow-node node-blue">🛠️ <strong>Riparazione Squadra Interna</strong><br><small>Intervento diretto o affiancamento tecnici di turno</small></div>
+                </div>
+                <div class="flow-branch">
+                    <div class="branch-tag tag-warn">NO (Specialistico)</div>
+                    <div class="flow-arrow">⬇</div>
+                    <div class="flow-node node-purple">🚐 <strong>Attivazione Ditta Esterna</strong><br><small>Invio preventivo di codici errore e backup prima dell'uscita</small></div>
+                </div>
+            </div>
+
+            <div class="flow-arrow">⬇</div>
+
+            <!-- Step Finale -->
+            <div class="flow-node node-final">
+                🏁 <strong>COLLAUDO, RIAVVIO & CHIUSURA KPI</strong><br>
+                <small>Test con Produzione • Registrazione MTTR/MDT su CMMS • Reintegro scorta minima • RCA (5 Perché) se ripetitivo</small>
+            </div>
+        </div>
     </div>
 
     <script src="app.js?v=22"></script>
