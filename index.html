@@ -135,8 +135,23 @@
                         <button type="button" id="btnReset" class="btn-secondary">Reset</button>
                     </div>
                 </form>
+                     <div class="actions">
+                        <button type="submit" class="btn-primary">Salva Periodo nel Grafico e Storico</button>
+                        <button type="button" id="btnReset" class="btn-secondary">Reset</button>
+                    </div>
+                </form>
+
+                <!-- QR Code agganciato subito sotto i tasti Salva / Reset -->
+                <div style="margin-top: 18px; padding-top: 16px; border-top: 1px solid #334155; display: flex; align-items: center; gap: 14px;">
+                    <div id="qrBox" style="background:#ffffff; padding:6px; border-radius:8px; flex-shrink:0; width:88px; height:88px; display:flex; align-items:center; justify-content:center; overflow:hidden;"></div>
+                    <div>
+                        <h3 style="font-size:0.9rem; margin-bottom:4px;">📱 Apri su Smartphone</h3>
+                        <p style="font-size:0.75rem; color:#94a3b8; line-height:1.35;">Inquadra il QR Code per aprire ChronoMaint su cellulare o tablet.</p>
+                    </div>
+                </div>
             </section>
-            <!-- Colonna Centrale: Grafico & KPI -->
+
+            <!-- Colonna Destra: Grafico, KPI, Riepilogo e Storico -->
             <section class="results-section">
                 <div class="card chart-card">
                     <div class="chart-header">
@@ -208,52 +223,41 @@
                         </div>
                     </div>
                 </div>
-            </section>
 
-                       <!-- Colonna Destra: QR Code, Importa/Esporta Excel & Storico -->
-            <aside style="display:flex; flex-direction:column; gap:18px;">
-                <section class="card" style="padding:18px;">
-                    <div style="display:flex; align-items:center; gap:14px; margin-bottom:14px;">
-                        <div id="qrBox" style="background:#ffffff; padding:6px; border-radius:8px; flex-shrink:0; width:96px; height:96px; display:flex; align-items:center; justify-content:center; overflow:hidden;"></div>
-                        <div>
-                            <h3 style="font-size:0.95rem; margin-bottom:4px;">📱 Apri su Smartphone</h3>
-                            <p style="font-size:0.78rem; color:#94a3b8; line-height:1.35;">Inquadra il QR Code per aprire ChronoMaint direttamente da cellulare o tablet.</p>
+                <!-- Report Excel e Storico Periodi spostati subito sotto Riepilogo Tempi -->
+                <div class="card history-section">
+                    <div class="history-header" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+                        <h3 style="font-size:0.95rem;">Storico Periodi & Report</h3>
+                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                            <button type="button" id="btnExportExcel" style="padding:7px 12px; font-size:0.8rem; background:#10b981; color:#fff; border:none; border-radius:8px; cursor:pointer;">📤 Esporta Excel</button>
+                            <button type="button" id="btnImportExcel" style="padding:7px 12px; font-size:0.8rem; background:#1e293b; color:#38bdf8; border:1px solid #38bdf8; border-radius:8px; cursor:pointer;">📥 Importa Excel</button>
+                            <button type="button" id="btnClearHistory" class="btn-text" style="font-size:0.8rem;">Svuota</button>
+                            <input type="file" id="excelFileInput" accept=".csv,.txt" style="display:none;">
                         </div>
                     </div>
-
-                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                        <button type="button" id="btnExportExcel" style="padding:9px 10px; font-size:0.8rem; background:#10b981; color:#fff; border:none; border-radius:8px; cursor:pointer;">📤 Esporta Excel</button>
-                        <button type="button" id="btnImportExcel" style="padding:9px 10px; font-size:0.8rem; background:#1e293b; color:#38bdf8; border:1px solid #38bdf8; border-radius:8px; cursor:pointer;">📥 Importa Excel</button>
-                        <input type="file" id="excelFileInput" accept=".csv,.txt" style="display:none;">
-                    </div>
-                </section>
-
-                <section class="card history-section" style="padding:18px; max-height:620px; overflow-y:auto;">
-                    <div class="history-header" style="margin-bottom:12px;">
-                        <h3 style="font-size:0.95rem;">Storico Periodi</h3>
-                        <button type="button" id="btnClearHistory" class="btn-text" style="font-size:0.78rem;">Svuota</button>
-                    </div>
                     <div class="table-responsive">
-                        <table style="font-size:0.76rem;">
+                        <table>
                             <thead>
                                 <tr>
-                                    <th style="padding:7px 5px;">Periodo</th>
-                                    <th style="padding:7px 5px;">Int.</th>
-                                    <th style="padding:7px 5px;">MTBF</th>
-                                    <th style="padding:7px 5px;">MTTR</th>
-                                    <th style="padding:7px 5px;">MTTF</th>
-                                    <th style="padding:7px 5px;">MDT</th>
-                                    <th style="padding:7px 5px;">Disp.</th>
-                                    <th style="padding:7px 5px;">OEE</th>
+                                    <th>Periodo</th>
+                                    <th>Intervallo</th>
+                                    <th>Int.</th>
+                                    <th>MTBF</th>
+                                    <th>MTTR</th>
+                                    <th>MTTF</th>
+                                    <th>MDT</th>
+                                    <th>Disp.</th>
+                                    <th>OEE</th>
                                 </tr>
                             </thead>
                             <tbody id="historyTableBody">
                             </tbody>
                         </table>
                     </div>
-                </section>
-            </aside>
+                </div>
+            </section>
         </main>
+
     </div>
 
     <script src="app.js?v=22"></script>
