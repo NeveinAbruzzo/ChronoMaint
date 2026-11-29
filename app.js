@@ -331,7 +331,7 @@ document.addEventListener('DOMContentLoaded', () => {
             let pts = '', dots = '';
             // Posizione verticale dell'etichetta: sopra per Disp e MTBF, sotto per MTTR e OEE, nascosta per le secondarie (visibile al passaggio mouse)
             const showText = ['disponibilita', 'mtbf', 'mttr'].includes(s.key);
-            const yOffset = (s.key === 'mttr' || s.key === 'oee') ? 14 : -8;
+            const yOffset = (s.key === 'mtbf') ? 14 : -9;
 
             items.forEach((item, idx) => {
                 const x = count === 1 ? padL + plotW / 2 : padL + (idx / (count - 1)) * plotW;
