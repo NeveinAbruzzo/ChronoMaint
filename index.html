@@ -7,68 +7,57 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div class="app-container">
-        <section class="card period-window">
-            <div class="period-window-header" style="align-items: center; gap: 16px; flex-wrap: wrap;">
-                <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
-                    <div class="logo">
-                        <span class="logo-icon">⚡</span>
-                        <h1>Chrono<span>Maint</span></h1>
-                    </div>
-                    <div style="border-left: 1px solid #334155; padding-left: 16px;">
-                        <h2 style="font-size: 1.05rem;">📅 Finestra Periodo di Analisi</h2>
-                        <p class="subtitle">Seleziona un mese intero oppure intervallo specifico Dal / Al giorno.</p>
-                    </div>
-                </div>
-
-
-                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                    <div class="period-badge" id="periodBadge">Novembre 2026</div>
-                    <div class="days-pill" id="daysCountBadge">30 giorni (720 h)</div>
-                    <button type="button" id="btnPresentation" style="padding: 6px 12px; font-size: 0.8rem; background: #334155; color: #f8fafc; border: 1px solid #475569; border-radius: 99px;">
-                        🖥️ Vista Presentazione
-                    </button>
-                </div>
-
-
-                
-                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                    <div class="period-badge" id="periodBadge">Novembre 2026</div>
-                    <div class="days-pill" id="daysCountBadge">30 giorni (720 h)</div>
-                </div>
+        <div class="app-container">
+        <!-- Barra superiore compatta in una sola riga -->
+        <header class="topbar-compact">
+            <div class="logo">
+                <span class="logo-icon">⚡</span>
+                <h1>Chrono<span>Maint</span></h1>
             </div>
-
-            <div class="period-controls">
-                <div class="form-group">
-                    <label for="selectMese">Selezione Rapida Mese</label>
-                    <input type="month" id="selectMese" value="2026-11">
-                </div>
-                <div class="form-group">
-                    <label for="dataInizio">Dal Giorno</label>
-                    <input type="date" id="dataInizio" value="2026-11-01">
-                </div>
-                <div class="form-group">
-                    <label for="dataFine">Al Giorno</label>
-                    <input type="date" id="dataFine" value="2026-11-30">
-                </div>
-                <div class="form-group">
-                    <label for="oreTurno">Ore Lavorative / Giorno</label>
-                    <select id="oreTurno">
-                        <option value="24" selected>24 ore (Ciclo continuo)</option>
-                        <option value="16">16 ore (2 Turni)</option>
-                        <option value="8">8 ore (1 Turno)</option>
-                    </select>
-                </div>
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <div class="period-badge" id="periodBadge">Novembre 2026</div>
+                <div class="days-pill" id="daysCountBadge">30 giorni (720 h)</div>
+                <button type="button" id="btnPresentation" style="padding: 6px 12px; font-size: 0.8rem; background: #334155; color: #f8fafc; border: 1px solid #475569; border-radius: 99px;">
+                    🖥️ Vista Presentazione
+                </button>
             </div>
-        </section>
+        </header>
 
         <main class="dashboard-grid">
-            <!-- Colonna Sinistra: Inserimento Dati -->
+            <!-- Colonna Sinistra: Finestra Periodo + Parametri Operativi + QR -->
             <section class="card input-section">
-                <h2>Parametri Operativi</h2>
-                <p class="subtitle">I KPI si aggiornano in tempo reale mentre modifichi i valori.</p>
+                <div class="period-box-left">
+                    <h2 style="font-size: 0.95rem; margin-bottom: 8px;">📅 Finestra Periodo</h2>
+                    <div class="input-row">
+                        <div class="form-group">
+                            <label for="selectMese">Mese Rapido</label>
+                            <input type="month" id="selectMese" value="2026-11">
+                        </div>
+                        <div class="form-group">
+                            <label for="oreTurno">Ore / Giorno</label>
+                            <select id="oreTurno">
+                                <option value="24" selected>24h (Continuo)</option>
+                                <option value="16">16h (2 Turni)</option>
+                                <option value="8">8h (1 Turno)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="input-row">
+                        <div class="form-group">
+                            <label for="dataInizio">Dal Giorno</label>
+                            <input type="date" id="dataInizio" value="2026-11-01">
+                        </div>
+                        <div class="form-group">
+                            <label for="dataFine">Al Giorno</label>
+                            <input type="date" id="dataFine" value="2026-11-30">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="divider"><span>Parametri Operativi</span></div>
 
                 <form id="kpiForm">
+
                     <div class="form-group">
                         <label for="periodo">Etichetta / Linea Impianto</label>
                         <input type="text" id="periodo" placeholder="Es. Linea 1 - Novembre 2026" value="Novembre 2026">
