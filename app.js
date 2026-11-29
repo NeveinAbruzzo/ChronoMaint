@@ -122,6 +122,27 @@ document.addEventListener('DOMContentLoaded', () => {
         updateChart(calculateKPIs());
     });
 
+
+    btnClearHistory.addEventListener('click', () => {
+        history = [];
+        localStorage.removeItem('chronomaint_v5');
+        renderHistory();
+        updateChart(calculateKPIs());
+    });
+
+    // --- AGGIUNGI QUI IL PULSANTE VISTA PRESENTAZIONE ---
+    const btnPresentation = document.getElementById('btnPresentation');
+    const dashboardGrid = document.querySelector('.dashboard-grid');
+    if (btnPresentation && dashboardGrid) {
+        btnPresentation.addEventListener('click', () => {
+            const isPres = dashboardGrid.classList.toggle('presentation-mode');
+            btnPresentation.textContent = isPres ? '⚙️ Mostra Parametri' : '🖥️ Vista Presentazione';
+            btnPresentation.style.background = isPres ? '#2563eb' : '#334155';
+        });
+    }
+
+
+    
     function calculateKPIs() {
         const periodo = document.getElementById('periodo').value || 'Periodo';
         const intervallo = formatDateIT(dataInizio.value) + ' → ' + formatDateIT(dataFine.value);
@@ -253,6 +274,7 @@ document.addEventListener('DOMContentLoaded', () => {
             };
         });
     }
+
     function updateChart(currentData) {
         const wrapper = document.querySelector('.chart-wrapper');
         if (!wrapper) return;
@@ -261,7 +283,8 @@ document.addEventListener('DOMContentLoaded', () => {
         rawItems.push(currentData);
         const items = groupItems(rawItems, currentChartMode);
 
-        const W = 660, H = 310, padL = 46, padR = 52, padT = 22, padB = 64;
+        // Larghezza e altezza aumentate per una resa ottimale su portatile
+        const W = 820, H = 340, padL = 46, padR = 52, padT = 24, padB = 68;
         const plotW = W - padL - padR;
         const plotH = H - padT - padB;
         const targetVal = 85;
@@ -302,12 +325,18 @@ document.addEventListener('DOMContentLoaded', () => {
         svg += '<line x1="' + padL + '" y1="' + yTarget + '" x2="' + (W - padR) + '" y2="' + yTarget + '" stroke="#f8fafc" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.75"/>';
         svg += '<text x="' + (padL + 6) + '" y="' + (yTarget - 5) + '" fill="#cbd5e1" font-size="10" font-weight="600">Target ' + targetVal + '%</text>';
 
+        // Qui disegniamo le etichette sull'asse X evitando sovrapposizioni
         const count = items.length;
+        const maxLabels = 8;
+        const labelStep = count > maxLabels ? Math.ceil(count / maxLabels) : 1;
+
         items.forEach((item, idx) => {
             const x = count === 1 ? padL + plotW / 2 : padL + (idx / (count - 1)) * plotW;
             svg += '<line x1="' + x + '" y1="' + padT + '" x2="' + x + '" y2="' + (padT + plotH) + '" stroke="rgba(51,65,85,0.45)" stroke-width="1"/>';
-            const lbl = item.periodo.length > 15 ? item.periodo.slice(0, 14) + '…' : item.periodo;
-            svg += '<text x="' + x + '" y="' + (padT + plotH + 14) + '" fill="#cbd5e1" font-size="10.5" text-anchor="end" transform="rotate(-25 ' + x + ' ' + (padT + plotH + 14) + ')">' + lbl + '</text>';
+            if (idx % labelStep === 0 || idx === count - 1) {
+                const lbl = item.periodo.length > 16 ? item.periodo.slice(0, 15) + '…' : item.periodo;
+                svg += '<text x="' + x + '" y="' + (padT + plotH + 14) + '" fill="#cbd5e1" font-size="11" text-anchor="end" transform="rotate(-25 ' + x + ' ' + (padT + plotH + 14) + ')">' + lbl + '</text>';
+            }
         });
 
         seriesList.forEach(s => {
@@ -344,6 +373,9 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
+
+
+    
     function renderHistory() {
         const tbody = document.getElementById('historyTableBody');
         if (!tbody) return;
