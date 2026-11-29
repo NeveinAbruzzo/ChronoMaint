@@ -327,16 +327,24 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
 
-        seriesList.forEach(s => {
+               seriesList.forEach(s => {
             let pts = '', dots = '';
+            // Posizione verticale dell'etichetta: sopra per Disp e MTBF, sotto per MTTR e OEE, nascosta per le secondarie (visibile al passaggio mouse)
+            const showText = ['disponibilita', 'mtbf', 'mttr'].includes(s.key);
+            const yOffset = (s.key === 'mttr' || s.key === 'oee') ? 14 : -8;
+
             items.forEach((item, idx) => {
                 const x = count === 1 ? padL + plotW / 2 : padL + (idx / (count - 1)) * plotW;
                 const raw = parseFloat(item[s.key]) || 0;
                 const ratio = s.axis === 'pct' ? Math.min(100, Math.max(0, raw)) / 100 : Math.min(maxHours, Math.max(0, raw)) / maxHours;
                 const y = padT + plotH - ratio * plotH;
                 pts += (idx > 0 ? ' ' : '') + x.toFixed(1) + ',' + y.toFixed(1);
-                dots += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4" fill="' + s.color + '" stroke="#0f172a" stroke-width="1.2"><title>' + item.periodo + ' - ' + s.label + ': ' + raw + s.unit + '</title></circle>';
-                dots += '<text x="' + x.toFixed(1) + '" y="' + (y - 7).toFixed(1) + '" fill="' + s.color + '" font-size="9.5" font-weight="700" text-anchor="middle">' + raw + s.unit + '</text>';
+                dots += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.5" fill="' + s.color + '" stroke="#0f172a" stroke-width="1.2"><title>' + item.periodo + ' - ' + s.label + ': ' + raw + s.unit + '</title></circle>';
+                
+                // Mostra i numeri solo per Disp %, MTBF e MTTR (e sull'ultimo punto per tutte)
+                if (showText || idx === count - 1) {
+                    dots += '<text x="' + x.toFixed(1) + '" y="' + (y + yOffset).toFixed(1) + '" fill="' + s.color + '" font-size="9.5" font-weight="700" text-anchor="middle">' + raw + s.unit + '</text>';
+                }
             });
             svg += '<g class="chart-series-' + s.key + '">';
             if (count > 1) svg += '<polyline fill="none" stroke="' + s.color + '" stroke-width="2.2" points="' + pts + '"/>';
