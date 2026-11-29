@@ -1,4 +1,18 @@
 document.addEventListener('DOMContentLoaded', () => {
+
+    const btnPresentation = document.getElementById('btnPresentation');
+    const dashboardGrid = document.querySelector('.dashboard-grid');
+    if (btnPresentation && dashboardGrid) {
+        btnPresentation.addEventListener('click', () => {
+            const isPres = dashboardGrid.classList.toggle('presentation-mode');
+            btnPresentation.textContent = isPres ? '⚙️ Mostra Parametri' : '🖥️ Vista Presentazione';
+            btnPresentation.style.background = isPres ? '#2563eb' : '#334155';
+        });
+    }
+
+
+
+    
     const form = document.getElementById('kpiForm');
     const btnReset = document.getElementById('btnReset');
     const btnClearHistory = document.getElementById('btnClearHistory');
