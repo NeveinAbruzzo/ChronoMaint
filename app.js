@@ -41,6 +41,40 @@ document.addEventListener('DOMContentLoaded', () => {
         return d + '/' + m + '/' + y;
     }
 
+
+
+// --- GESTIONE MODALE FLOWCHART ---
+function apriFlowchart() {
+  const modal = document.getElementById('modalFlowchart');
+  if (modal) modal.style.display = 'flex';
+}
+
+function chiudiFlowchart() {
+  const modal = document.getElementById('modalFlowchart');
+  if (modal) modal.style.display = 'none';
+}
+
+function chiudiSeFuori(event) {
+  if (event.target.id === 'modalFlowchart') {
+    chiudiFlowchart();
+  }
+}
+
+// Chiude il flowchart anche premendo il tasto ESC
+document.addEventListener('keydown', function(event) {
+  if (event.key === 'Escape') {
+    chiudiFlowchart();
+  }
+});
+
+
+           
+
+
+
+
+
+           
     function applyMonthSelection(ymStr) {
         if (!ymStr) return;
         const parts = ymStr.split('-');
