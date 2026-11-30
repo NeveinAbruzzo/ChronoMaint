@@ -20,16 +20,9 @@
                 <button type="button" id="btnPresentation" style="padding: 6px 12px; font-size: 0.8rem; background: #334155; color: #f8fafc; border: 1px solid #475569; border-radius: 99px;">
                     🖥️ Vista Presentazione
                 </button>
- <button onclick="apriFlowchart()" class="btn-flowchart">
-  🔀 Flowchart KPI & Tempi
+                <button type="button" id="btnFlowchart" style="padding: 6px 12px; font-size: 0.8rem; background: #0f766e; color: #f8fafc; border: 1px solid #14b8a6; border-radius: 99px; cursor: pointer;">
+    🔀 Flowchart
 </button>
-
-
-                <!-- Pulsante per aprire la pagina del Flowchart -->
-<a href="flowchart.html" class="btn-flowchart">
-  🔀 Apri Flowchart Operativo
-</a>
-
 
             </div>
         </header>
@@ -337,65 +330,5 @@
     </div>
 
     <script src="app.js?v=30"></script>
-
-
-
-<!-- FINESTRA MODALE FLOWCHART -->
-<div id="modalFlowchart" class="modal-overlay" onclick="chiudiSeFuori(event)">
-  <div class="modal-box">
-    
-    <!-- Intestazione -->
-    <div class="modal-header">
-      <div>
-        <h2>🔀 Flusso Operativo & Scomposizione Tempi (VSM / LOTO / MTTR / MDT)</h2>
-        <p>Dettaglio operativo dal rilevamento guasto al ripristino Uptime</p>
-      </div>
-      <button onclick="chiudiFlowchart()" class="btn-chiudi">✕ Chiudi</button>
-    </div>
-
-    <!-- Contenuto Flowchart -->
-    <div class="fc-body">
-      <div class="fc-node fc-red">
-        <strong>🚨 1. RILEVAMENTO GUASTO (T0) & LOTO IN</strong>
-        <span>Inizio calcolo MDT • Messa in sicurezza e verifica priorità VSM</span>
-      </div>
-      <div class="fc-line"></div>
-
-      <div class="fc-pill">⚙️ La macchina è un Collo di Bottiglia (VSM)?</div>
-      <div class="fc-line"></div>
-
-      <div class="fc-grid">
-        <div class="fc-col fc-green">
-          <span class="fc-badge b-green">SÌ — Collo di Bottiglia</span>
-          <strong>⚡ Intervento Immediato</strong>
-          <small>Zero attesa tecnico e ricambi a bordo linea (MLD = 0 → MDT = MTTR)</small>
-        </div>
-        <div class="fc-col fc-amber">
-          <span class="fc-badge b-amber">NO — Asset Standard</span>
-          <strong>⏳ Coda Manutenzione / Magazzino</strong>
-          <small>Attesa logistica e prelievo ricambi (MDT = MLD + MTTR)</small>
-        </div>
-      </div>
-
-      <div class="fc-line"></div>
-      <div class="fc-node fc-blue">
-        <strong>🔧 2. DIAGNOSI E RIPARAZIONE ATTIVA (MTTR)</strong>
-        <span>Ricerca guasto, sostituzione componente e ripristino funzionale</span>
-      </div>
-
-      <div class="fc-line"></div>
-      <div class="fc-node fc-emerald">
-        <strong>✅ 3. RIMOZIONE LOTO, COLLAUDO & FINE FERMO</strong>
-        <span>Verifica primo pezzo buono, fine calcolo MDT e ripresa Uptime (MTBF)</span>
-      </div>
-    </div>
-
-  </div>
-</div>
-
-
-
-
-    
 </body>
 </html>
