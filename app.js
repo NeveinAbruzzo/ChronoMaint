@@ -282,7 +282,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-        function updateChart(currentData) {
+    function updateChart(currentData) {
         const wrapper = document.querySelector('.chart-wrapper');
         if (!wrapper) return;
 
@@ -290,8 +290,8 @@ document.addEventListener('DOMContentLoaded', () => {
         rawItems.push(currentData);
         const items = groupItems(rawItems, currentChartMode);
 
-        // Aumentato padB (82px) per dare spazio alle date complete sull'asse X
-        const W = 820, H = 360, padL = 48, padR = 54, padT = 24, padB = 82;
+        // Larghezza e altezza aumentate per una resa ottimale su portatile
+        const W = 820, H = 340, padL = 46, padR = 52, padT = 24, padB = 68;
         const plotW = W - padL - padR;
         const plotH = H - padT - padB;
         const targetVal = 85;
@@ -304,84 +304,78 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         maxHours = Math.ceil(maxHours / 10) * 10;
 
-        // Le 3 serie chiave accese di default, le altre attivabili con spunta
         const seriesList = [
-            { key: 'disponibilita', label: 'Disp. (%)', color: '#10b981', axis: 'pct', unit: '%', defaultOn: true },
-            { key: 'mtbf', label: 'MTBF (h)', color: '#818cf8', axis: 'hrs', unit: 'h', defaultOn: true },
-            { key: 'mttr', label: 'MTTR (h)', color: '#fb923c', axis: 'hrs', unit: 'h', defaultOn: true },
-            { key: 'oee', label: 'OEE/EOO (%)', color: '#38bdf8', axis: 'pct', unit: '%', defaultOn: false },
-            { key: 'mttf', label: 'MTTF (h)', color: '#a3e635', axis: 'hrs', unit: 'h', defaultOn: false },
-            { key: 'mdt', label: 'MDT (h)', color: '#e879f9', axis: 'hrs', unit: 'h', defaultOn: false }
+            { key: 'disponibilita', label: 'Disp. (%)', color: '#10b981', axis: 'pct', unit: '%' },
+            { key: 'oee', label: 'OEE/EOO (%)', color: '#38bdf8', axis: 'pct', unit: '%' },
+            { key: 'mtbf', label: 'MTBF (h)', color: '#818cf8', axis: 'hrs', unit: 'h' },
+            { key: 'mttf', label: 'MTTF (h)', color: '#a3e635', axis: 'hrs', unit: 'h' },
+            { key: 'mttr', label: 'MTTR (h)', color: '#fb923c', axis: 'hrs', unit: 'h' },
+            { key: 'mdt', label: 'MDT (h)', color: '#e879f9', axis: 'hrs', unit: 'h' }
         ];
 
         let svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;overflow:visible;">';
 
-        // Griglia orizzontale
         for (let step = 0; step <= 4; step++) {
             const pct = step * 25;
             const hrs = Math.round((step / 4) * maxHours);
             const y = padT + plotH - (pct / 100) * plotH;
             svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="#334155" stroke-width="1"/>';
-            svg += '<text x="' + (padL - 8) + '" y="' + (y + 4) + '" fill="#94a3b8" font-size="11" text-anchor="end">' + pct + '%</text>';
-            svg += '<text x="' + (W - padR + 8) + '" y="' + (y + 4) + '" fill="#94a3b8" font-size="11" text-anchor="start">' + hrs + 'h</text>';
+            svg += '<text x="' + (padL - 8) + '" y="' + (y + 4) + '" fill="#94a3b8" font-size="10.5" text-anchor="end">' + pct + '%</text>';
+            svg += '<text x="' + (W - padR + 8) + '" y="' + (y + 4) + '" fill="#94a3b8" font-size="10.5" text-anchor="start">' + hrs + 'h</text>';
         }
 
-        // Assi
         svg += '<line x1="' + padL + '" y1="' + padT + '" x2="' + padL + '" y2="' + (padT + plotH) + '" stroke="#64748b" stroke-width="1.5"/>';
         svg += '<line x1="' + padL + '" y1="' + (padT + plotH) + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="#64748b" stroke-width="1.5"/>';
         svg += '<line x1="' + (W - padR) + '" y1="' + padT + '" x2="' + (W - padR) + '" y2="' + (padT + plotH) + '" stroke="#64748b" stroke-width="1.5"/>';
 
-        // Linea Target 85%
         const yTarget = padT + plotH - (targetVal / 100) * plotH;
-        svg += '<line x1="' + padL + '" y1="' + yTarget + '" x2="' + (W - padR) + '" y2="' + yTarget + '" stroke="#f8fafc" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.7"/>';
-        svg += '<text x="' + (padL + 6) + '" y="' + (yTarget - 5) + '" fill="#cbd5e1" font-size="10.5" font-weight="600">Target ' + targetVal + '%</text>';
+        svg += '<line x1="' + padL + '" y1="' + yTarget + '" x2="' + (W - padR) + '" y2="' + yTarget + '" stroke="#f8fafc" stroke-width="1.5" stroke-dasharray="5,4" opacity="0.75"/>';
+        svg += '<text x="' + (padL + 6) + '" y="' + (yTarget - 5) + '" fill="#cbd5e1" font-size="10" font-weight="600">Target ' + targetVal + '%</text>';
 
-        // Asse X con date/giorni completi e chiari
+        // Qui disegniamo le etichette sull'asse X evitando sovrapposizioni
         const count = items.length;
-        const maxLabels = 10;
+        const maxLabels = 8;
         const labelStep = count > maxLabels ? Math.ceil(count / maxLabels) : 1;
 
         items.forEach((item, idx) => {
             const x = count === 1 ? padL + plotW / 2 : padL + (idx / (count - 1)) * plotW;
             svg += '<line x1="' + x + '" y1="' + padT + '" x2="' + x + '" y2="' + (padT + plotH) + '" stroke="rgba(51,65,85,0.45)" stroke-width="1"/>';
-            
             if (idx % labelStep === 0 || idx === count - 1) {
-                // Mostra l'intervallo di giorni se presente, altrimenti il nome periodo
-                let dateText = item.periodo || '';
-                if (item.intervallo && item.intervallo.includes('→')) {
-                    const parts = item.intervallo.split('→').map(s => s.trim().slice(0, 5)); // Es: "01/11 - 07/11"
-                    dateText = parts[0] === parts[1] ? parts[0] : parts[0] + ' - ' + parts[1];
-                }
-                svg += '<text x="' + x + '" y="' + (padT + plotH + 14) + '" fill="#e2e8f0" font-size="11" font-weight="500" text-anchor="end" transform="rotate(-35 ' + x + ' ' + (padT + plotH + 14) + ')">' + dateText + '</text>';
+                const lbl = item.periodo.length > 16 ? item.periodo.slice(0, 15) + '…' : item.periodo;
+                svg += '<text x="' + x + '" y="' + (padT + plotH + 14) + '" fill="#cbd5e1" font-size="11" text-anchor="end" transform="rotate(-25 ' + x + ' ' + (padT + plotH + 14) + ')">' + lbl + '</text>';
             }
         });
 
-        // Disegno delle linee (senza scritte fisse accavallate, con pallini grandi e tooltip ricchi)
-        seriesList.forEach(s => {
+               seriesList.forEach(s => {
             let pts = '', dots = '';
+            // Posizione verticale dell'etichetta: sopra per Disp e MTBF, sotto per MTTR e OEE, nascosta per le secondarie (visibile al passaggio mouse)
+            const showText = ['disponibilita', 'mtbf', 'mttr'].includes(s.key);
+            const yOffset = (s.key === 'mtbf') ? 14 : -9;
+
             items.forEach((item, idx) => {
                 const x = count === 1 ? padL + plotW / 2 : padL + (idx / (count - 1)) * plotW;
                 const raw = parseFloat(item[s.key]) || 0;
                 const ratio = s.axis === 'pct' ? Math.min(100, Math.max(0, raw)) / 100 : Math.min(maxHours, Math.max(0, raw)) / maxHours;
                 const y = padT + plotH - ratio * plotH;
                 pts += (idx > 0 ? ' ' : '') + x.toFixed(1) + ',' + y.toFixed(1);
+                dots += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="4.5" fill="' + s.color + '" stroke="#0f172a" stroke-width="1.2"><title>' + item.periodo + ' - ' + s.label + ': ' + raw + s.unit + '</title></circle>';
                 
-                const fullInfo = (item.periodo || '') + (item.intervallo ? ' (' + item.intervallo + ')' : '') + '\n' + s.label + ': ' + raw + s.unit;
-                dots += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="5.5" fill="' + s.color + '" stroke="#0f172a" stroke-width="1.5" style="cursor:pointer;"><title>' + fullInfo + '</title></circle>';
+                // Mostra i numeri solo per Disp %, MTBF e MTTR (e sull'ultimo punto per tutte)
+                if (showText) {
+    dots += '<text x="' + x.toFixed(1) + '" y="' + (y + yOffset).toFixed(1) + '" fill="' + s.color + '" font-size="9.5" font-weight="700" text-anchor="middle">' + raw + s.unit + '</text>';
+}
+
             });
-            const displayStyle = s.defaultOn ? 'inline' : 'none';
-            svg += '<g class="chart-series-' + s.key + '" style="display:' + displayStyle + ';">';
-            if (count > 1) svg += '<polyline fill="none" stroke="' + s.color + '" stroke-width="2.6" points="' + pts + '"/>';
+            svg += '<g class="chart-series-' + s.key + '">';
+            if (count > 1) svg += '<polyline fill="none" stroke="' + s.color + '" stroke-width="2.2" points="' + pts + '"/>';
             svg += dots + '</g>';
         });
 
         svg += '</svg>';
 
-        // Legenda interattiva in basso
-        let legend = '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:6px;font-size:12px;color:#e2e8f0;">';
+        let legend = '<div style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:8px;font-size:11.5px;color:#e2e8f0;">';
         seriesList.forEach(s => {
-            const chk = s.defaultOn ? 'checked' : '';
-            legend += '<label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;margin:0;"><input type="checkbox" ' + chk + ' data-series="' + s.key + '" style="width:auto;accent-color:' + s.color + ';cursor:pointer;"><span style="color:' + s.color + ';font-weight:700;">●―</span> ' + s.label + '</label>';
+            legend += '<label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer;margin:0;"><input type="checkbox" checked data-series="' + s.key + '" style="width:auto;accent-color:' + s.color + ';cursor:pointer;"><span style="color:' + s.color + ';font-weight:700;">●―</span> ' + s.label + '</label>';
         });
         legend += '</div>';
 
@@ -394,6 +388,8 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
     }
+
+
 
     
     function renderHistory() {
